@@ -10,15 +10,23 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.m3.designsystem.components.M3AnimatedVisibility
 import com.m3.designsystem.components.M3Banner
 import com.m3.designsystem.components.M3Button
 import com.m3.designsystem.components.M3Card
+import com.m3.designsystem.components.M3ExpandableCard
+import com.m3.designsystem.components.M3NavigationBar
+import com.m3.designsystem.components.M3NavigationItem
 import com.m3.designsystem.components.M3SelectionChip
 import com.m3.designsystem.components.M3TextField
 import com.m3.designsystem.components.M3TopBar
@@ -58,6 +66,8 @@ private fun DemoScreen(
     var note by remember { mutableStateOf("") }
     var count by remember { mutableIntStateOf(0) }
     var selected by remember { mutableStateOf(true) }
+    var expanded by remember { mutableStateOf(false) }
+    var selectedDestination by remember { mutableIntStateOf(0) }
 
     Column(
         modifier = Modifier.fillMaxSize().padding(20.dp),
@@ -99,9 +109,32 @@ private fun DemoScreen(
             onClick = { selected = !selected }
         )
 
+        M3ExpandableCard(
+            title = "Composant animé",
+            expanded = expanded,
+            onExpandedChange = { expanded = !expanded }
+        ) {
+            Text("Le contenu apparaît avec une transition verticale et une animation de taille.")
+            Text("La durée et la courbe suivent le thème actif.")
+        }
+
+        M3AnimatedVisibility(visible = expanded) {
+            Text("Transition indépendante réutilisable dans les écrans M3.")
+        }
+
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("Thème sombre")
             Switch(checked = dark, onCheckedChange = onDarkChange)
         }
+
+        M3NavigationBar(
+            items = listOf(
+                M3NavigationItem("Accueil", Icons.Default.Home),
+                M3NavigationItem("Enregistrés", Icons.Outlined.BookmarkBorder),
+                M3NavigationItem("Réglages", Icons.Default.Settings)
+            ),
+            selectedIndex = selectedDestination,
+            onItemSelected = { selectedDestination = it }
+        )
     }
 }

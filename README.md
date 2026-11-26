@@ -2,16 +2,16 @@
 
 Bibliothèque Android native de composants et de règles visuelles partagées pour les applications de la famille M3.
 
-**État :** fondation évolutive — version de développement 0.2.0.
+**État :** fondation évolutive — version de développement 0.3.0.
 
 ## Deux identités visuelles indépendantes
 
 Le Design System expose deux thèmes explicites :
 
-- **ReadYouTheme** : identité inspirée de l'expérience visuelle ReadYou, avec palette vert/ivoire, surfaces douces, formes plus généreuses et mouvement plus expressif.
+- **ReadYouTheme** : identité inspirée de l'expérience visuelle ReadYou, avec palette vert/ivoire, surfaces douces, formes généreuses et mouvement plus expressif.
 - **M3OriginalTheme** : palette historique M3, conservée séparément et sans modification de ses tokens d'origine.
 
-Chaque application choisit son thème. Les composants communs utilisent les couleurs, formes et typographies du thème actif ; ils ne mélangent pas les deux identités.
+Chaque application choisit son thème. Les composants communs utilisent les couleurs, formes, typographies et transitions du thème actif ; ils ne mélangent pas les deux identités.
 
 L'ancien point d'entrée `M3Theme` reste disponible comme alias de compatibilité vers `M3OriginalTheme`.
 
@@ -36,14 +36,18 @@ Chaque thème accepte un `accentColor` facultatif. Cette surcharge ne remplace q
 ## Composants
 
 - Boutons pleins et contour
-- Cartes
-- Dialogues
+- Cartes et cartes extensibles animées
+- Dialogues adaptés à chaque identité
 - Champs de texte
 - Barre supérieure
+- Barre de navigation inférieure
 - Chips de sélection
-- Bannière de contenu
+- Bannières de contenu
+- Transition de visibilité réutilisable
 
-Les composants sont génériques et indépendants des fonctionnalités métier de M3Reader ou de ReadYou.
+## Mouvement
+
+Les objets `M3Motion` et `ReadYouMotion` exposent des durées et courbes d'interpolation distinctes. Les composants animés sélectionnent automatiquement les paramètres correspondant au thème actif.
 
 ## Principes d'implémentation
 
@@ -53,6 +57,7 @@ Les composants sont génériques et indépendants des fonctionnalités métier d
 - Pas de code Kotlin GPL-3.0 copié depuis ReadYou dans cette bibliothèque.
 - Typographie basée sur la police système pour le moment ; aucune police tierce n'est embarquée.
 - Les composants héritent du thème Compose actif.
+- Les destinations de navigation et le contenu métier restent sous le contrôle de chaque application.
 
 ## Compatibilité initiale
 
