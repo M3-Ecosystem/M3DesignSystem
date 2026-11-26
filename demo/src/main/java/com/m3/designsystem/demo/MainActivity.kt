@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -143,18 +144,20 @@ private fun DemoScreen(
         )
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            M3Button(text = "Ouvrir le menu", onClick = { menuExpanded = true })
+            Box {
+                M3Button(text = "Ouvrir le menu", onClick = { menuExpanded = true })
+                M3DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
+                    DropdownMenuItem(
+                        text = { Text("Modifier") },
+                        onClick = { menuExpanded = false }
+                    )
+                    DropdownMenuItem(
+                        text = { Text("Partager") },
+                        onClick = { menuExpanded = false }
+                    )
+                }
+            }
             M3Button(text = "Ouvrir la feuille", onClick = { sheetVisible = true })
-        }
-        M3DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
-            DropdownMenuItem(
-                text = { Text("Modifier") },
-                onClick = { menuExpanded = false }
-            )
-            DropdownMenuItem(
-                text = { Text("Partager") },
-                onClick = { menuExpanded = false }
-            )
         }
 
         M3SelectionChip(
