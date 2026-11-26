@@ -11,6 +11,10 @@ on:
       - feat/readyou-theme-integration
   workflow_dispatch:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
