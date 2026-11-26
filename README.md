@@ -2,57 +2,66 @@
 
 Bibliothèque Android native de composants et de règles visuelles partagées pour les applications de la famille M3.
 
-**État :** fondation initiale — version `0.1.0`.
+**État :** fondation évolutive — version de développement 0.2.0.
 
-## Objectifs
+## Deux identités visuelles indépendantes
 
-- Centraliser les règles visuelles communes.
-- Préserver la palette et les choix initiaux de `Tokens.kt`.
-- Fournir un thème Compose cohérent, clair et sombre.
-- Réutiliser les mêmes composants dans plusieurs applications Android.
-- Permettre aux applications de personnaliser leur couleur d'accent sans dupliquer toute la bibliothèque.
+Le Design System expose deux thèmes explicites :
 
-## Structure
+- **ReadYouTheme** : identité inspirée de l'expérience visuelle ReadYou, avec palette vert/ivoire, surfaces douces, formes plus généreuses et mouvement plus expressif.
+- **M3OriginalTheme** : palette historique M3, conservée séparément et sans modification de ses tokens d'origine.
 
-```text
-M3DesignSystem/
-├── m3-design-system/       # Bibliothèque Android réutilisable
-│   └── src/main/java/com/m3/designsystem/
-│       ├── components/     # Boutons, cartes, champs, dialogues, top bar
-│       └── theme/          # Tokens, thème, typographie, dimensions, motion
-└── demo/                   # Application de démonstration
-```
+Chaque application choisit son thème. Les composants communs utilisent les couleurs, formes et typographies du thème actif ; ils ne mélangent pas les deux identités.
 
-Le projet utilise un seul module de bibliothèque pour rester simple à maintenir. Le module `demo` sert à visualiser et tester les composants.
-
-## Base visuelle préservée
-
-Le fichier source transmis a été utilisé comme référence. Les palettes clair/sombre, les formes, espacements et opacités d'origine sont conservés. Les nouveaux tokens (typographie, dimensions, mouvement et quelques couleurs de rôle complémentaires) sont des propositions d'extension, identifiées dans le code comme telles.
+L'ancien point d'entrée `M3Theme` reste disponible comme alias de compatibilité vers `M3OriginalTheme`.
 
 ## Utilisation
 
 ```kotlin
-M3Theme(darkTheme = isSystemInDarkTheme()) {
-    M3Button(text = "Créer une note", onClick = { /* action */ })
+ReadYouTheme(darkTheme = isSystemInDarkTheme()) {
+    M3Button(text = "Créer une note", onClick = { })
 }
 ```
 
-Pour personnaliser l'accent :
+Ou pour conserver l'identité M3 historique :
 
 ```kotlin
-M3Theme(darkTheme = isSystemInDarkTheme(), accentColor = Color(0xFF39FF14)) {
-    // UI de l'application
+M3OriginalTheme(darkTheme = isSystemInDarkTheme()) {
+    M3Button(text = "Créer une note", onClick = { })
 }
 ```
+
+Chaque thème accepte un `accentColor` facultatif. Cette surcharge ne remplace que les rôles primaires ; les fonds, surfaces et couleurs secondaires restent propres au thème sélectionné.
+
+## Composants
+
+- Boutons pleins et contour
+- Cartes
+- Dialogues
+- Champs de texte
+- Barre supérieure
+- Chips de sélection
+- Bannière de contenu
+
+Les composants sont génériques et indépendants des fonctionnalités métier de M3Reader ou de ReadYou.
+
+## Principes d'implémentation
+
+- Palette M3 originale préservée.
+- Thèmes clair/sombre séparés pour chaque identité.
+- Pas de dépendance aux modules RSS, base de données ou préférences de ReadYou.
+- Pas de code Kotlin GPL-3.0 copié depuis ReadYou dans cette bibliothèque.
+- Typographie basée sur la police système pour le moment ; aucune police tierce n'est embarquée.
+- Les composants héritent du thème Compose actif.
 
 ## Compatibilité initiale
 
 - Android `minSdk 30`, `compileSdk 36`.
 - Kotlin 2.2.21, Jetpack Compose et Material 3.
-- Gradle Android plugin 8.13.2.
+- Java 17.
 
-Ces versions constituent une base initiale et devront être validées dans Android Studio.
+La compilation doit être validée par Android Gradle Plugin et GitHub Actions avant de considérer cette version comme stable.
 
 ## Licence
 
-Aucune licence open source n'est définie dans cette première version. Choisir une licence avant toute publication publique.
+Aucune licence open source n'est définie pour M3 Design System à ce stade. Choisir une licence avant toute publication publique.

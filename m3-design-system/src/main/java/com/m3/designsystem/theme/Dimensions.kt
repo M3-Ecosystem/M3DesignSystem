@@ -1,7 +1,8 @@
 package com.m3.designsystem.theme
+
 import androidx.compose.ui.unit.dp
 
-/** Dimensions proposées pour harmoniser les composants des applications M3. */
+/** Dimensions communes et stables des composants M3. */
 object M3Dimensions {
     val buttonMinHeight = 48.dp
     val inputMinHeight = 56.dp
@@ -11,4 +12,12 @@ object M3Dimensions {
     val contentMaxWidth = 640.dp
     val screenHorizontalPadding = Space.s4
     val cardContentPadding = Space.s4
+}
+
+/** Dimensions supplémentaires de l'identité ReadYou. */
+object ReadYouDimensions {
+    val cardPadding = 20.dp
+    val sectionSpacing = 24.dp
+    val screenHorizontalPadding = 20.dp
+    val compactSpacing = 8.dp
 }

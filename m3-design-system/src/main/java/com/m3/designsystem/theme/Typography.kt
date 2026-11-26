@@ -1,6 +1,31 @@
 package com.m3.designsystem.theme
-import androidx.compose.material3.Typography
 
-// Extension initiale : Material 3 Typography constitue la base.
-// La famille typographique M3 pourra être définie lorsque l'identité sera arrêtée.
+import androidx.compose.material3.Typography
+import androidx.compose.ui.text.font.FontFamily
+
+/** Typographie historique, inchangée. */
 val M3Typography = Typography()
+
+/**
+ * Typographie ReadYou-inspired basée sur la famille sans-serif système.
+ * Aucune police tierce n'est embarquée à ce stade.
+ */
+val ReadYouTypography = Typography().let { base ->
+    base.copy(
+        displayLarge = base.displayLarge.copy(fontFamily = FontFamily.SansSerif),
+        displayMedium = base.displayMedium.copy(fontFamily = FontFamily.SansSerif),
+        displaySmall = base.displaySmall.copy(fontFamily = FontFamily.SansSerif),
+        headlineLarge = base.headlineLarge.copy(fontFamily = FontFamily.SansSerif),
+        headlineMedium = base.headlineMedium.copy(fontFamily = FontFamily.SansSerif),
+        headlineSmall = base.headlineSmall.copy(fontFamily = FontFamily.SansSerif),
+        titleLarge = base.titleLarge.copy(fontFamily = FontFamily.SansSerif),
+        titleMedium = base.titleMedium.copy(fontFamily = FontFamily.SansSerif),
+        titleSmall = base.titleSmall.copy(fontFamily = FontFamily.SansSerif),
+        bodyLarge = base.bodyLarge.copy(fontFamily = FontFamily.SansSerif),
+        bodyMedium = base.bodyMedium.copy(fontFamily = FontFamily.SansSerif),
+        bodySmall = base.bodySmall.copy(fontFamily = FontFamily.SansSerif),
+        labelLarge = base.labelLarge.copy(fontFamily = FontFamily.SansSerif),
+        labelMedium = base.labelMedium.copy(fontFamily = FontFamily.SansSerif),
+        labelSmall = base.labelSmall.copy(fontFamily = FontFamily.SansSerif)
+    )
+}
