@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Settings
@@ -21,7 +23,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.m3.designsystem.components.M3AdaptiveTheme
 import com.m3.designsystem.components.M3AnimatedVisibility
 import com.m3.designsystem.components.M3Banner
 import com.m3.designsystem.components.M3Button
@@ -38,6 +39,7 @@ import com.m3.designsystem.components.M3SurfaceStyle
 import com.m3.designsystem.components.M3TextField
 import com.m3.designsystem.components.M3TopBar
 import com.m3.designsystem.theme.M3ThemeStyle
+import com.m3.designsystem.theme.M3AdaptiveTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -84,7 +86,7 @@ private fun DemoScreen(
     var selectedDensity by remember { mutableStateOf("confortable") }
 
     Column(
-        modifier = Modifier.fillMaxSize().padding(20.dp),
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         M3TopBar(title = if (useReadYou) "ReadYou Theme" else "M3 Original Theme")
