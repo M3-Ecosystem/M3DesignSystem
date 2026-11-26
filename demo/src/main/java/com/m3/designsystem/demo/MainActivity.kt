@@ -14,24 +14,30 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.BookmarkBorder
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.m3.designsystem.components.M3AdaptiveTheme
 import com.m3.designsystem.components.M3AnimatedVisibility
 import com.m3.designsystem.components.M3Banner
 import com.m3.designsystem.components.M3Button
 import com.m3.designsystem.components.M3Card
+import com.m3.designsystem.components.M3DropdownMenu
 import com.m3.designsystem.components.M3ExpandableCard
 import com.m3.designsystem.components.M3NavigationBar
 import com.m3.designsystem.components.M3NavigationItem
+import com.m3.designsystem.components.M3SegmentOption
+import com.m3.designsystem.components.M3SegmentedButton
 import com.m3.designsystem.components.M3SelectionChip
+import com.m3.designsystem.components.M3Surface
+import com.m3.designsystem.components.M3SurfaceStyle
 import com.m3.designsystem.components.M3TextField
 import com.m3.designsystem.components.M3TopBar
-import com.m3.designsystem.theme.M3OriginalTheme
-import com.m3.designsystem.theme.ReadYouTheme
+import com.m3.designsystem.theme.M3ThemeStyle
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -39,19 +45,23 @@ class MainActivity : ComponentActivity() {
         setContent {
             var useReadYou by remember { mutableStateOf(true) }
             var forceDark by remember { mutableStateOf<Boolean?>(null) }
+            var dynamicColors by remember { mutableStateOf(false) }
             val dark = forceDark ?: isSystemInDarkTheme()
 
-            val content: @Composable () -> Unit = {
+            M3AdaptiveTheme(
+                style = if (useReadYou) M3ThemeStyle.ReadYou else M3ThemeStyle.Original,
+                darkTheme = dark,
+                dynamicColor = dynamicColors
+            ) {
                 DemoScreen(
                     useReadYou = useReadYou,
                     onThemeChange = { useReadYou = it },
                     dark = dark,
-                    onDarkChange = { forceDark = it }
+                    onDarkChange = { forceDark = it },
+                    dynamicColors = dynamicColors,
+                    onDynamicColorsChange = { dynamicColors = it }
                 )
             }
-
-            if (useReadYou) ReadYouTheme(darkTheme = dark, content = content)
-            else M3OriginalTheme(darkTheme = dark, content = content)
         }
     }
 }
@@ -61,13 +71,17 @@ private fun DemoScreen(
     useReadYou: Boolean,
     onThemeChange: (Boolean) -> Unit,
     dark: Boolean,
-    onDarkChange: (Boolean) -> Unit
+    onDarkChange: (Boolean) -> Unit,
+    dynamicColors: Boolean,
+    onDynamicColorsChange: (Boolean) -> Unit
 ) {
     var note by remember { mutableStateOf("") }
     var count by remember { mutableIntStateOf(0) }
     var selected by remember { mutableStateOf(true) }
     var expanded by remember { mutableStateOf(false) }
+    var menuExpanded by remember { mutableStateOf(false) }
     var selectedDestination by remember { mutableIntStateOf(0) }
+    var selectedDensity by remember { mutableStateOf("confortable") }
 
     Column(
         modifier = Modifier.fillMaxSize().padding(20.dp),
@@ -90,6 +104,21 @@ private fun DemoScreen(
             Text("Les accents, les formes et les contrastes suivent le thème actif.")
         }
 
+        M3Surface(style = M3SurfaceStyle.Elevated, modifier = Modifier.fillMaxWidth()) {
+            Text("Surface élevée", style = MaterialTheme.typography.titleMedium)
+            Text("Élévation et forme adaptées à l'identité active.")
+        }
+
+        M3SegmentedButton(
+            options = listOf(
+                M3SegmentOption("Confortable", "confortable"),
+                M3SegmentOption("Compact", "compact")
+            ),
+            selectedValue = selectedDensity,
+            onSelectionChange = { selectedDensity = it },
+            modifier = Modifier.fillMaxWidth()
+        )
+
         M3TextField(
             value = note,
             onValueChange = { note = it },
@@ -102,6 +131,18 @@ private fun DemoScreen(
             onClick = { count++ },
             modifier = Modifier.fillMaxWidth()
         )
+
+        M3Button(text = "Ouvrir le menu", onClick = { menuExpanded = true })
+        M3DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
+            DropdownMenuItem(
+                text = { Text("Modifier") },
+                onClick = { menuExpanded = false }
+            )
+            DropdownMenuItem(
+                text = { Text("Partager") },
+                onClick = { menuExpanded = false }
+            )
+        }
 
         M3SelectionChip(
             label = "Élément sélectionné",
@@ -125,6 +166,11 @@ private fun DemoScreen(
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("Thème sombre")
             Switch(checked = dark, onCheckedChange = onDarkChange)
+        }
+
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text("Couleurs système Android 12+")
+            Switch(checked = dynamicColors, onCheckedChange = onDynamicColorsChange)
         }
 
         M3NavigationBar(
