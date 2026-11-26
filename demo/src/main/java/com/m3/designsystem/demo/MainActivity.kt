@@ -17,10 +17,13 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.m3.designsystem.components.M3AnimatedVisibility
@@ -29,6 +32,7 @@ import com.m3.designsystem.components.M3Button
 import com.m3.designsystem.components.M3Card
 import com.m3.designsystem.components.M3DropdownMenu
 import com.m3.designsystem.components.M3ExpandableCard
+import com.m3.designsystem.components.M3ModalBottomSheet
 import com.m3.designsystem.components.M3NavigationBar
 import com.m3.designsystem.components.M3NavigationItem
 import com.m3.designsystem.components.M3SegmentOption
@@ -68,6 +72,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun DemoScreen(
     useReadYou: Boolean,
@@ -82,6 +87,9 @@ private fun DemoScreen(
     var selected by remember { mutableStateOf(true) }
     var expanded by remember { mutableStateOf(false) }
     var menuExpanded by remember { mutableStateOf(false) }
+    var sheetVisible by remember { mutableStateOf(false) }
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val scope = rememberCoroutineScope()
     var selectedDestination by remember { mutableIntStateOf(0) }
     var selectedDensity by remember { mutableStateOf("confortable") }
 
@@ -134,7 +142,10 @@ private fun DemoScreen(
             modifier = Modifier.fillMaxWidth()
         )
 
-        M3Button(text = "Ouvrir le menu", onClick = { menuExpanded = true })
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            M3Button(text = "Ouvrir le menu", onClick = { menuExpanded = true })
+            M3Button(text = "Ouvrir la feuille", onClick = { sheetVisible = true })
+        }
         M3DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
             DropdownMenuItem(
                 text = { Text("Modifier") },
@@ -184,5 +195,29 @@ private fun DemoScreen(
             selectedIndex = selectedDestination,
             onItemSelected = { selectedDestination = it }
         )
+    }
+
+    if (sheetVisible) {
+        M3ModalBottomSheet(
+            onDismissRequest = { sheetVisible = false },
+            sheetState = sheetState
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(24.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Text("Feuille modale M3", style = MaterialTheme.typography.titleLarge)
+                Text("Le contenu et l'état restent contrôlés par l'application hôte.")
+                M3Button(
+                    text = "Fermer",
+                    onClick = {
+                        scope.launch {
+                            sheetState.hide()
+                            sheetVisible = false
+                        }
+                    }
+                )
+            }
+        }
     }
 }
