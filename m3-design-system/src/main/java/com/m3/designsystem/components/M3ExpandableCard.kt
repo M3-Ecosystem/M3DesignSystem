@@ -1,6 +1,7 @@
 package com.m3.designsystem.components
 
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -17,8 +18,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import com.m3.designsystem.theme.LocalM3ThemeStyle
 import com.m3.designsystem.theme.M3Motion
 import com.m3.designsystem.theme.M3ThemeStyle
@@ -26,7 +28,7 @@ import com.m3.designsystem.theme.ReadYouMotion
 import com.m3.designsystem.theme.ReadYouShape
 import com.m3.designsystem.theme.Space
 
-/** Carte extensible avec transitions de taille et de contenu adaptées au thème actif. */
+/** Carte extensible avec transitions et sémantique d'accessibilité adaptées au thème actif. */
 @Composable
 fun M3ExpandableCard(
     title: String,
@@ -54,7 +56,10 @@ fun M3ExpandableCard(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable(onClick = onExpandedChange),
+                    .semantics {
+                        stateDescription = if (expanded) "Développé" else "Réduit"
+                    }
+                    .clickable(role = Role.Button, onClick = onExpandedChange),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
@@ -64,7 +69,7 @@ fun M3ExpandableCard(
                 )
                 Icon(
                     imageVector = Icons.Default.ExpandMore,
-                    contentDescription = if (expanded) "Réduire" else "Développer",
+                    contentDescription = null,
                     modifier = Modifier.rotate(rotation.value)
                 )
             }
