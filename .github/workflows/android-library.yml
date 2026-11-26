@@ -45,4 +45,4 @@ jobs:
           gradle-version: '8.13'
 
       - name: Compile library
-        run: gradle :m3-design-system:compileDebugKotlin
+        run: gradle :m3-design-system:compileDebugKotlin :demo:compileDebugKotlin
