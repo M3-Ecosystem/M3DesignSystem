@@ -8,6 +8,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.m3.designsystem.theme.LocalM3ThemeStyle
 import com.m3.designsystem.theme.M3ThemeStyle
 import com.m3.designsystem.theme.M3Dimensions
@@ -23,7 +24,10 @@ fun M3Card(modifier: Modifier = Modifier, content: @Composable ColumnScope.() ->
     Card(
         modifier = modifier,
         shape = shape,
-        colors = CardDefaults.cardColors()
+        colors = CardDefaults.cardColors(),
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = if (LocalM3ThemeStyle.current == M3ThemeStyle.ReadYou) 1.dp else 0.dp
+        )
     ) {
         Column(Modifier.padding(M3Dimensions.cardContentPadding), content = content)
     }
