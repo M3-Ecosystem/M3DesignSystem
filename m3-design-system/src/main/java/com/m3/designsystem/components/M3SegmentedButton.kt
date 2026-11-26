@@ -1,5 +1,6 @@
 package com.m3.designsystem.components
 
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -14,6 +15,7 @@ import com.m3.designsystem.theme.M3ThemeStyle
 data class M3SegmentOption(val label: String, val value: String)
 
 /** Sélecteur à choix unique pour les préférences et filtres d'interface. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun M3SegmentedButton(
     options: List<M3SegmentOption>,
