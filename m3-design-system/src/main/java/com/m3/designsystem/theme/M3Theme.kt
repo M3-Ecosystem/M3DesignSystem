@@ -2,8 +2,15 @@ package com.m3.designsystem.theme
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+
+enum class M3ThemeStyle { Original, ReadYou }
+
+/** Identifie l'identité visuelle active pour les composants qui ont besoin d'une variante dédiée. */
+val LocalM3ThemeStyle = staticCompositionLocalOf { M3ThemeStyle.Original }
 
 /**
  * Thème historique. Conservé pour la compatibilité des applications déjà intégrées.
@@ -24,12 +31,14 @@ fun M3OriginalTheme(
     content: @Composable () -> Unit
 ) {
     val base = if (darkTheme) TokenDark else TokenLight
-    MaterialTheme(
-        colorScheme = base.withAccent(accentColor, darkTheme),
-        typography = M3Typography,
-        shapes = TokenShapes,
-        content = content
-    )
+    CompositionLocalProvider(LocalM3ThemeStyle provides M3ThemeStyle.Original) {
+        MaterialTheme(
+            colorScheme = base.withAccent(accentColor, darkTheme),
+            typography = M3Typography,
+            shapes = TokenShapes,
+            content = content
+        )
+    }
 }
 
 /** Identité ReadYou : indépendante de M3OriginalTheme. */
@@ -40,12 +49,14 @@ fun ReadYouTheme(
     content: @Composable () -> Unit
 ) {
     val base = if (darkTheme) ReadYouDarkColors else ReadYouLightColors
-    MaterialTheme(
-        colorScheme = base.withAccent(accentColor, darkTheme),
-        typography = ReadYouTypography,
-        shapes = ReadYouShapes,
-        content = content
-    )
+    CompositionLocalProvider(LocalM3ThemeStyle provides M3ThemeStyle.ReadYou) {
+        MaterialTheme(
+            colorScheme = base.withAccent(accentColor, darkTheme),
+            typography = ReadYouTypography,
+            shapes = ReadYouShapes,
+            content = content
+        )
+    }
 }
 
 private fun androidx.compose.material3.ColorScheme.withAccent(

@@ -86,13 +86,14 @@ val ReadYouShapes = Shapes(
     extraSmall = RoundedCornerShape(4.dp),
     small = RoundedCornerShape(8.dp),
     medium = RoundedCornerShape(12.dp),
-    large = RoundedCornerShape(16.dp),
+    large = RoundedCornerShape(20.dp),
     extraLarge = RoundedCornerShape(28.dp)
 )
 
 object ReadYouShape {
     val card = RoundedCornerShape(24.dp)
     val largeCard = RoundedCornerShape(32.dp)
+    val field = RoundedCornerShape(20.dp)
     val pill = RoundedCornerShape(50)
     val topSheet = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp)
     val bottomSheet = RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp)

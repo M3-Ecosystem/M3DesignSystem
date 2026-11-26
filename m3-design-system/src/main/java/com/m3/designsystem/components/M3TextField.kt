@@ -6,7 +6,10 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import com.m3.designsystem.theme.LocalM3ThemeStyle
+import com.m3.designsystem.theme.M3ThemeStyle
 import com.m3.designsystem.theme.M3Dimensions
+import com.m3.designsystem.theme.ReadYouShape
 
 @Composable
 fun M3TextField(
@@ -17,6 +20,11 @@ fun M3TextField(
     enabled: Boolean = true,
     singleLine: Boolean = true
 ) {
+    val shape = if (LocalM3ThemeStyle.current == M3ThemeStyle.ReadYou) {
+        ReadYouShape.field
+    } else {
+        MaterialTheme.shapes.medium
+    }
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
@@ -24,6 +32,6 @@ fun M3TextField(
         label = { Text(label) },
         enabled = enabled,
         singleLine = singleLine,
-        shape = MaterialTheme.shapes.medium
+        shape = shape
     )
 }

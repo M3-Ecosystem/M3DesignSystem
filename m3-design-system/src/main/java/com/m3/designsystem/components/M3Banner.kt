@@ -8,6 +8,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import com.m3.designsystem.theme.LocalM3ThemeStyle
+import com.m3.designsystem.theme.M3ThemeStyle
+import com.m3.designsystem.theme.ReadYouShape
 import com.m3.designsystem.theme.Space
 
 /**
@@ -19,11 +22,16 @@ fun M3Banner(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit
 ) {
+    val shape = if (LocalM3ThemeStyle.current == M3ThemeStyle.ReadYou) {
+        ReadYouShape.card
+    } else {
+        MaterialTheme.shapes.large
+    }
     Surface(
         modifier = modifier.fillMaxWidth(),
         color = MaterialTheme.colorScheme.secondaryContainer,
         contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-        shape = MaterialTheme.shapes.large
+        shape = shape
     ) {
         Column(
             modifier = Modifier.padding(horizontal = Space.s4, vertical = Space.s3),
