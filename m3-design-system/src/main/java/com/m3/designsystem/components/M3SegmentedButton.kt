@@ -25,9 +25,14 @@ fun M3SegmentedButton(
     if (options.isEmpty()) return
     val readYou = LocalM3ThemeStyle.current == M3ThemeStyle.ReadYou
     val activeColor = if (readYou) {
-        MaterialTheme.colorScheme.secondaryContainer
+        MaterialTheme.colorScheme.primaryContainer
     } else {
         MaterialTheme.colorScheme.secondaryContainer
+    }
+    val activeContent = if (readYou) {
+        MaterialTheme.colorScheme.onPrimaryContainer
+    } else {
+        MaterialTheme.colorScheme.onSecondaryContainer
     }
     SingleChoiceSegmentedButtonRow(modifier = modifier) {
         options.forEachIndexed { index, option ->
@@ -36,7 +41,10 @@ fun M3SegmentedButton(
                 onClick = { onSelectionChange(option.value) },
                 enabled = enabled,
                 shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size),
-                colors = SegmentedButtonDefaults.colors(activeContainerColor = activeColor),
+                colors = SegmentedButtonDefaults.colors(
+                    activeContainerColor = activeColor,
+                    activeContentColor = activeContent
+                ),
                 label = { Text(option.label) }
             )
         }
