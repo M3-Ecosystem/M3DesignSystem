@@ -41,9 +41,21 @@ Chaque thème accepte un `accentColor` facultatif. Cette surcharge ne remplace q
 - Champs de texte
 - Barre supérieure
 - Barre de navigation inférieure
+- Sélecteur segmenté à choix unique
+- Menus déroulants ancrés
+- Feuilles modales inférieures
+- Surfaces standard, tonales et élevées
 - Chips de sélection
 - Bannières de contenu
 - Transition de visibilité réutilisable
+
+## Couleurs système et surfaces
+
+`M3AdaptiveTheme` permet d'activer explicitement les couleurs dynamiques Android 12+ avec `dynamicColor = true`. Cette option est désactivée par défaut : les palettes M3 et ReadYou restent donc stables tant que l'application ne demande pas les couleurs système. `M3Surface` expose des variantes standard, tonale et élevée ; les menus, dialogues et feuilles modales adoptent les formes de l'identité active.
+
+## Accessibilité
+
+Les composants de sélection reposent sur les composants Material 3 natifs. Les cartes extensibles exposent leur état développé/réduit aux services d'accessibilité ; les icônes décoratives ne sont pas annoncées deux fois.
 
 ## Mouvement
 
