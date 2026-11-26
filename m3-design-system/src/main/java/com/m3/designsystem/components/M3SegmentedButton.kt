@@ -1,21 +1,14 @@
 package com.m3.designsystem.components
 
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
 import com.m3.designsystem.theme.LocalM3ThemeStyle
 import com.m3.designsystem.theme.M3ThemeStyle
-import com.m3.designsystem.theme.ReadYouShape
 
 /** Option typée d'un sélecteur segmenté. */
 data class M3SegmentOption(val label: String, val value: String)
@@ -29,7 +22,13 @@ fun M3SegmentedButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true
 ) {
+    if (options.isEmpty()) return
     val readYou = LocalM3ThemeStyle.current == M3ThemeStyle.ReadYou
+    val activeColor = if (readYou) {
+        MaterialTheme.colorScheme.secondaryContainer
+    } else {
+        MaterialTheme.colorScheme.secondaryContainer
+    }
     SingleChoiceSegmentedButtonRow(modifier = modifier) {
         options.forEachIndexed { index, option ->
             SegmentedButton(
@@ -37,13 +36,7 @@ fun M3SegmentedButton(
                 onClick = { onSelectionChange(option.value) },
                 enabled = enabled,
                 shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size),
-                colors = SegmentedButtonDefaults.colors(
-                    activeContainerColor = if (readYou) {
-                        MaterialTheme.colorScheme.secondaryContainer
-                    } else {
-                        MaterialTheme.colorScheme.secondaryContainer
-                    }
-                ),
+                colors = SegmentedButtonDefaults.colors(activeContainerColor = activeColor),
                 label = { Text(option.label) }
             )
         }
