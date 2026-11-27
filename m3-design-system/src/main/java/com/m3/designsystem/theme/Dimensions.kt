@@ -13,11 +13,3 @@ object M3Dimensions {
     val screenHorizontalPadding = Space.s4
     val cardContentPadding = Space.s4
 }
-
-/** Dimensions supplémentaires de l'identité ReadYou. */
-object ReadYouDimensions {
-    val cardPadding = 20.dp
-    val sectionSpacing = 24.dp
-    val screenHorizontalPadding = 20.dp
-    val compactSpacing = 8.dp
-}

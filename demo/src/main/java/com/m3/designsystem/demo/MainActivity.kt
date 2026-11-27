@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -16,7 +17,14 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Circle
+import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.BookmarkBorder
+import androidx.compose.material.icons.outlined.Circle
+import androidx.compose.material.icons.outlined.StarBorder
+import androidx.compose.material.icons.outlined.Menu
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -28,6 +36,25 @@ import kotlinx.coroutines.launch
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.m3.designsystem.components.M3AnimatedVisibility
+import com.m3.designsystem.components.M3ArticleItem
+import com.m3.designsystem.components.M3BlockRadioGroup
+import com.m3.designsystem.components.M3DateFilterRow
+import com.m3.designsystem.components.M3Dialog
+import com.m3.designsystem.components.M3ExtendedFab
+import com.m3.designsystem.components.M3FeedItem
+import com.m3.designsystem.components.M3FilterBar
+import com.m3.designsystem.components.M3FilterItem
+import com.m3.designsystem.components.M3LargeTopBar
+import com.m3.designsystem.components.M3PalettePicker
+import com.m3.designsystem.components.M3RadioDialog
+import com.m3.designsystem.components.M3SearchField
+import com.m3.designsystem.components.M3SectionHeader
+import com.m3.designsystem.components.M3SelectableCard
+import com.m3.designsystem.components.M3SettingItem
+import com.m3.designsystem.components.M3Switch
+import com.m3.designsystem.components.M3SwitchSettingItem
+import com.m3.designsystem.components.M3Tips
+import com.m3.designsystem.theme.palette.dynamic.extractTonalPalettesFromUserWallpaper
 import com.m3.designsystem.components.M3Banner
 import com.m3.designsystem.components.M3Button
 import com.m3.designsystem.components.M3Card
@@ -53,12 +80,14 @@ class MainActivity : ComponentActivity() {
             var useReadYou by remember { mutableStateOf(true) }
             var forceDark by remember { mutableStateOf<Boolean?>(null) }
             var dynamicColors by remember { mutableStateOf(false) }
+            var themeIndex by remember { mutableIntStateOf(5) }
             val dark = forceDark ?: isSystemInDarkTheme()
 
             M3AdaptiveTheme(
                 style = if (useReadYou) M3ThemeStyle.ReadYou else M3ThemeStyle.Original,
                 darkTheme = dark,
-                dynamicColor = dynamicColors
+                dynamicColor = dynamicColors,
+                readYouThemeIndex = themeIndex
             ) {
                 DemoScreen(
                     useReadYou = useReadYou,
@@ -66,7 +95,9 @@ class MainActivity : ComponentActivity() {
                     dark = dark,
                     onDarkChange = { forceDark = it },
                     dynamicColors = dynamicColors,
-                    onDynamicColorsChange = { dynamicColors = it }
+                    onDynamicColorsChange = { dynamicColors = it },
+                    themeIndex = themeIndex,
+                    onThemeIndexChange = { themeIndex = it }
                 )
             }
         }
@@ -81,7 +112,9 @@ private fun DemoScreen(
     dark: Boolean,
     onDarkChange: (Boolean) -> Unit,
     dynamicColors: Boolean,
-    onDynamicColorsChange: (Boolean) -> Unit
+    onDynamicColorsChange: (Boolean) -> Unit,
+    themeIndex: Int,
+    onThemeIndexChange: (Int) -> Unit
 ) {
     var note by remember { mutableStateOf("") }
     var count by remember { mutableIntStateOf(0) }
@@ -93,6 +126,14 @@ private fun DemoScreen(
     val scope = rememberCoroutineScope()
     var selectedDestination by remember { mutableIntStateOf(0) }
     var selectedDensity by remember { mutableStateOf("confortable") }
+    var query by remember { mutableStateOf("") }
+    var filterIndex by remember { mutableIntStateOf(0) }
+    var subscribeDialog by remember { mutableStateOf(false) }
+    var fontDialog by remember { mutableStateOf(false) }
+    var fontIndex by remember { mutableIntStateOf(0) }
+    var blockIndex by remember { mutableIntStateOf(0) }
+    var styleCard by remember { mutableIntStateOf(0) }
+    var switchSetting by remember { mutableStateOf(true) }
 
     Column(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
@@ -189,6 +230,58 @@ private fun DemoScreen(
             Switch(checked = dynamicColors, onCheckedChange = onDynamicColorsChange)
         }
 
+        if (useReadYou) {
+            M3SectionHeader("Palette (ReadYou)")
+            M3PalettePicker(
+                palettes = extractTonalPalettesFromUserWallpaper(),
+                selectedIndex = themeIndex,
+                onSelected = onThemeIndexChange
+            )
+
+            M3SectionHeader("Composants issus de l'application")
+            M3SearchField(value = query, onValueChange = { query = it }, placeholder = "Rechercher", onClear = { query = "" })
+            M3DateFilterRow(
+                options = listOf("7j", "3j", "1j"),
+                actionLabel = "Tout marquer comme lu",
+                onOptionClick = {},
+                onActionClick = {}
+            )
+            M3Banner(title = "Non lus", desc = "286 éléments non lus", icon = Icons.Outlined.Circle)
+            M3FeedItem(name = "Frandroid", count = 27, onClick = {})
+            M3ArticleItem(
+                feedName = "Android — Frandroid",
+                title = "Un titre d'article assez long pour tenir sur deux lignes dans la liste",
+                time = "18:32",
+                description = "Une courte description de l'article qui suit le style de ReadYou.",
+                isStarred = true,
+                thumbnail = {
+                    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.tertiaryContainer))
+                }
+            )
+            M3SettingItem(title = "Comptes", description = "Local, services, auto-hébergés", icon = { androidx.compose.material3.Icon(Icons.Default.Settings, null) }, onClick = {})
+            M3SwitchSettingItem(title = "Thème sombre", description = if (switchSetting) "Activé" else "Désactivé", checked = switchSetting, onCheckedChange = { switchSetting = it }, onClick = {})
+            M3Switch(checked = switchSetting, onCheckedChange = { switchSetting = it })
+            M3BlockRadioGroup(options = listOf("Couleurs du fond d'écran", "Couleurs de base"), selectedIndex = blockIndex, onSelected = { blockIndex = it })
+            M3SelectableCard(selected = styleCard == 0, onClick = { styleCard = if (styleCard == 0) 1 else 0 }, modifier = Modifier.fillMaxWidth()) {
+                Text("Carte de style")
+            }
+            M3Tips(text = "Avant de continuer, vous devez accepter les conditions.")
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                M3Button(text = "Dialogue", onClick = { subscribeDialog = true })
+                M3Button(text = "Choix", onClick = { fontDialog = true })
+            }
+            M3ExtendedFab(text = "Accepter", onClick = {})
+            M3FilterBar(
+                items = listOf(
+                    M3FilterItem("Favoris", Icons.Outlined.StarBorder, Icons.Default.Star),
+                    M3FilterItem("Non lus", Icons.Outlined.Circle, Icons.Default.Circle),
+                    M3FilterItem("Tous", Icons.Outlined.Menu, Icons.Default.Menu)
+                ),
+                selectedIndex = filterIndex,
+                onItemSelected = { filterIndex = it }
+            )
+        }
+
         M3NavigationBar(
             items = listOf(
                 M3NavigationItem("Accueil", Icons.Default.Home),
@@ -197,6 +290,27 @@ private fun DemoScreen(
             ),
             selectedIndex = selectedDestination,
             onItemSelected = { selectedDestination = it }
+        )
+    }
+
+    if (subscribeDialog) {
+        M3Dialog(
+            title = "S'abonner",
+            message = "Saisissez l'adresse d'un flux ou d'un site.",
+            confirmText = "Rechercher",
+            dismissText = "Annuler",
+            onConfirm = { subscribeDialog = false },
+            onDismiss = { subscribeDialog = false },
+            icon = { androidx.compose.material3.Icon(Icons.Default.Settings, null) }
+        )
+    }
+    if (fontDialog) {
+        M3RadioDialog(
+            title = "Polices de base",
+            options = listOf("Google Sans Flex", "Système", "Polices externes"),
+            selectedIndex = fontIndex,
+            onSelected = { fontIndex = it },
+            onDismiss = { fontDialog = false }
         )
     }
 

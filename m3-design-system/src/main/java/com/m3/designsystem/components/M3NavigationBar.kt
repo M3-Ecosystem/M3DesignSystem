@@ -15,7 +15,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.m3.designsystem.theme.LocalM3ThemeStyle
 import com.m3.designsystem.theme.M3ThemeStyle
-import com.m3.designsystem.theme.ReadYouShape
+import androidx.compose.material3.NavigationBarItemDefaults
 
 /** Élément générique de navigation ; les destinations restent définies par chaque application. */
 data class M3NavigationItem(
@@ -26,7 +26,7 @@ data class M3NavigationItem(
 
 /**
  * Barre de navigation inférieure partagée.
- * ReadYou utilise une surface supérieure arrondie ; M3 conserve une surface standard.
+ * ReadYou : rangée plate de NavigationBarItem (comme la FilterBar), indicateur secondaryContainer.
  */
 @Composable
 fun M3NavigationBar(
@@ -38,7 +38,7 @@ fun M3NavigationBar(
     val readYou = LocalM3ThemeStyle.current == M3ThemeStyle.ReadYou
     Surface(
         modifier = modifier,
-        shape = if (readYou) ReadYouShape.topSheet else RoundedCornerShape(0.dp),
+        shape = RoundedCornerShape(0.dp),
         color = MaterialTheme.colorScheme.surface,
         tonalElevation = if (readYou) 0.dp else 3.dp
     ) {
@@ -57,7 +57,18 @@ fun M3NavigationBar(
                         )
                     },
                     label = { Text(item.label) },
-                    alwaysShowLabel = true
+                    alwaysShowLabel = true,
+                    colors = if (readYou) {
+                        NavigationBarItemDefaults.colors(
+                            indicatorColor = MaterialTheme.colorScheme.secondaryContainer,
+                            selectedIconColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                            selectedTextColor = MaterialTheme.colorScheme.onSurface,
+                            unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    } else {
+                        NavigationBarItemDefaults.colors()
+                    }
                 )
             }
         }
