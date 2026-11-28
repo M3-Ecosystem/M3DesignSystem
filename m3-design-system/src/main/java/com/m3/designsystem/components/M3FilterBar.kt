@@ -1,7 +1,7 @@
 package com.m3.designsystem.components
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.NavigationBarDefaults
+import androidx.compose.material3.NavigationBarDefaults
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
