@@ -45,15 +45,26 @@ jobs:
           gradle-version: '8.13'
 
       - name: Compile library
-        run: gradle :m3-design-system:compileDebugKotlin :demo:compileDebugKotlin
+        run: gradle :m3-design-system:compileDebugKotlin :demo:compileDebugKotlin :calculator:compileDebugKotlin
+
+      - name: Run calculator unit tests
+        run: gradle :calculator:testDebugUnitTest
 
       - name: Build demo debug APK
-        run: gradle :demo:assembleDebug
+        run: gradle :demo:assembleDebug :calculator:assembleDebug
 
       - name: Upload demo APK
         uses: actions/upload-artifact@v4
         with:
           name: m3-demo-debug-apk
           path: demo/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload calculator APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: m3-calculator-debug-apk
+          path: calculator/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
