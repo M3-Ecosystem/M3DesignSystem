@@ -31,7 +31,8 @@ fun M3SearchField(
     onValueChange: (String) -> Unit,
     placeholder: String,
     onClear: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    clearContentDescription: String = "Effacer"
 ) {
     Surface(
         modifier = modifier.fillMaxWidth().height(56.dp),
@@ -56,7 +57,7 @@ fun M3SearchField(
                     modifier = Modifier.fillMaxWidth()
                 )
             }
-            IconButton(onClick = onClear) { Icon(Icons.Rounded.Close, contentDescription = null) }
+            IconButton(onClick = onClear) { Icon(Icons.Rounded.Close, contentDescription = clearContentDescription) }
         }
     }
 }

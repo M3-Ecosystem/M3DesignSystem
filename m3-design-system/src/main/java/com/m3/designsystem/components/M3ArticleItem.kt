@@ -45,7 +45,8 @@ fun M3ArticleItem(
     feedIcon: (@Composable () -> Unit)? = null,
     thumbnail: (@Composable () -> Unit)? = null,
     onClick: () -> Unit = {},
-    onLongClick: (() -> Unit)? = null
+    onLongClick: (() -> Unit)? = null,
+    starredDescription: String = "Favori"
 ) {
     val shape = RoundedCornerShape(20.dp)
     Column(
@@ -72,7 +73,7 @@ fun M3ArticleItem(
             if (isStarred) {
                 val iconSize = with(LocalDensity.current) { LocalTextStyle.current.fontSize.toDp() }
                 Icon(
-                    Icons.Rounded.Star, contentDescription = null,
+                    Icons.Rounded.Star, contentDescription = starredDescription,
                     modifier = Modifier.size(iconSize).padding(end = 2.dp),
                     tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
                 )

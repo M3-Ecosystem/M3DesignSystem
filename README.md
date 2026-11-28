@@ -70,22 +70,22 @@ Les composants de sélection reposent sur les composants Material 3 natifs. Les 
 - Palette M3 originale préservée.
 - Thèmes clair/sombre séparés pour chaque identité.
 - Pas de dépendance aux modules RSS, base de données ou préférences de ReadYou.
-- Pas de code Kotlin GPL-3.0 copié depuis ReadYou dans cette bibliothèque.
-- Typographie : échelle M3 par défaut (comme ReadYou). ReadYou utilise Google Sans Flex, non embarquée ici ; passer `readYouFontFamily` à `M3AdaptiveTheme` pour l'appliquer.
+- L'identité ReadYou reprend du code de ReadYou (GPL-3.0) : palettes tonales, mouvement, Banner, chips, interrupteur, etc. Voir `NOTICE.md`.
+- Typographie : échelle M3 par défaut ; l'identité ReadYou embarque Google Sans Flex (`readYouFontFamily` permet de la remplacer).
 - Les composants héritent du thème Compose actif.
 - Les destinations de navigation et le contenu métier restent sous le contrôle de chaque application.
 
 ## Compatibilité initiale
 
 - Android `minSdk 30`, `compileSdk 36`.
-- Kotlin 2.2.21, Jetpack Compose et Material 3.
+- Kotlin 2.2.21, Jetpack Compose (BOM alpha `2025.10.01`, nécessaire pour les API expressives de Material 3).
 - Java 17.
 
 La compilation doit être validée par Android Gradle Plugin et GitHub Actions avant de considérer cette version comme stable.
 
 ## Licence
 
-Aucune licence open source n'est définie pour M3 Design System à ce stade. Choisir une licence avant toute publication publique.
+Ce dépôt est sous **GPL-3.0** (voir `LICENSE`), car il intègre du code de ReadYou (`NOTICE.md`). Usage personnel prévu. Avant toute publication, vérifier : la licence du fichier de police Google Sans Flex et celle du code de palettes d'origine (Kyant0 / MusicYou).
 
 
 ## Identité ReadYou : code repris de ReadYou

@@ -22,6 +22,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.m3.designsystem.theme.palette.TonalPalettes
 
@@ -35,7 +38,8 @@ fun M3PalettePicker(
     palettes: List<TonalPalettes>,
     selectedIndex: Int,
     onSelected: (Int) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    labels: List<String> = emptyList()
 ) {
     LazyRow(
         modifier = modifier,
@@ -49,7 +53,11 @@ fun M3PalettePicker(
                     .size(80.dp)
                     .clip(RoundedCornerShape(24.dp))
                     .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                    .clickable(role = Role.RadioButton) { onSelected(index) },
+                    .clickable(role = Role.RadioButton) { onSelected(index) }
+                    .semantics {
+                        labels.getOrNull(index)?.let { contentDescription = it }
+                        this.selected = selected
+                    },
                 contentAlignment = Alignment.Center
             ) {
                 val top = palette primary 90
