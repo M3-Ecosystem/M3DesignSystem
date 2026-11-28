@@ -1,0 +1,59 @@
+name: Android library build
+
+on:
+  push:
+    branches:
+      - main
+      - feat/readyou-theme-integration
+  pull_request:
+    branches:
+      - main
+      - feat/readyou-theme-integration
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  compile:
+    name: Compile M3 Design System
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Install Android SDK 36
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+
+      - name: Compile library
+        run: gradle :m3-design-system:compileDebugKotlin :demo:compileDebugKotlin
+
+      - name: Build demo debug APK
+        run: gradle :demo:assembleDebug
+
+      - name: Upload demo APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: m3-demo-debug-apk
+          path: demo/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14

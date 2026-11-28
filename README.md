@@ -2,57 +2,108 @@
 
 Bibliothèque Android native de composants et de règles visuelles partagées pour les applications de la famille M3.
 
-**État :** fondation initiale — version `0.1.0`.
+**État :** fondation évolutive — version de développement 0.4.0.
 
-## Objectifs
+## Deux identités visuelles indépendantes
 
-- Centraliser les règles visuelles communes.
-- Préserver la palette et les choix initiaux de `Tokens.kt`.
-- Fournir un thème Compose cohérent, clair et sombre.
-- Réutiliser les mêmes composants dans plusieurs applications Android.
-- Permettre aux applications de personnaliser leur couleur d'accent sans dupliquer toute la bibliothèque.
+Le Design System expose deux thèmes explicites :
 
-## Structure
+- **ReadYouTheme** : identité inspirée de l'expérience visuelle ReadYou, avec palette vert/ivoire, surfaces douces, formes généreuses et mouvement plus expressif.
+- **M3OriginalTheme** : palette historique M3, conservée séparément et sans modification de ses tokens d'origine.
 
-```text
-M3DesignSystem/
-├── m3-design-system/       # Bibliothèque Android réutilisable
-│   └── src/main/java/com/m3/designsystem/
-│       ├── components/     # Boutons, cartes, champs, dialogues, top bar
-│       └── theme/          # Tokens, thème, typographie, dimensions, motion
-└── demo/                   # Application de démonstration
-```
+Chaque application choisit son thème. Les composants communs utilisent les couleurs, formes, typographies et transitions du thème actif ; ils ne mélangent pas les deux identités.
 
-Le projet utilise un seul module de bibliothèque pour rester simple à maintenir. Le module `demo` sert à visualiser et tester les composants.
-
-## Base visuelle préservée
-
-Le fichier source transmis a été utilisé comme référence. Les palettes clair/sombre, les formes, espacements et opacités d'origine sont conservés. Les nouveaux tokens (typographie, dimensions, mouvement et quelques couleurs de rôle complémentaires) sont des propositions d'extension, identifiées dans le code comme telles.
+L'ancien point d'entrée `M3Theme` reste disponible comme alias de compatibilité vers `M3OriginalTheme`.
 
 ## Utilisation
 
 ```kotlin
-M3Theme(darkTheme = isSystemInDarkTheme()) {
-    M3Button(text = "Créer une note", onClick = { /* action */ })
+ReadYouTheme(darkTheme = isSystemInDarkTheme()) {
+    M3Button(text = "Créer une note", onClick = { })
 }
 ```
 
-Pour personnaliser l'accent :
+Ou pour conserver l'identité M3 historique :
 
 ```kotlin
-M3Theme(darkTheme = isSystemInDarkTheme(), accentColor = Color(0xFF39FF14)) {
-    // UI de l'application
+M3OriginalTheme(darkTheme = isSystemInDarkTheme()) {
+    M3Button(text = "Créer une note", onClick = { })
 }
 ```
+
+Chaque thème accepte un `accentColor` facultatif. Cette surcharge ne remplace que les rôles primaires (ReadYou : dérivation tonale approchée ; M3 d'origine : comportement historique) ; les fonds, surfaces et couleurs secondaires restent propres au thème sélectionné.
+
+## Composants
+
+- Boutons pleins et contour
+- Cartes et cartes extensibles animées
+- Dialogues adaptés à chaque identité
+- Champs de texte
+- Barre supérieure
+- Barre de navigation inférieure
+- Sélecteur segmenté à choix unique
+- Menus déroulants ancrés
+- Feuilles modales inférieures
+- Surfaces standard, tonales et élevées
+- Chips de sélection
+- Bannières de contenu
+- Transition de visibilité réutilisable
+- Barre de filtres du bas (`M3FilterBar`, équivalent FilterBar de ReadYou)
+- Disposition liste/détail adaptative (`M3ListDetail`)
+- Transitions d'axe partagé (`M3SharedAxis`)
+- Interrupteur, boutons blocs, bloc d'aide (`M3Switch`, `M3BlockButton`, `M3BlockRadioGroup`, `M3Tips`)
+
+## Couleurs système et surfaces
+
+`M3AdaptiveTheme` permet d'activer explicitement les couleurs dynamiques Android 12+ avec `dynamicColor = true`. Cette option est désactivée par défaut : les palettes M3 et ReadYou restent donc stables tant que l'application ne demande pas les couleurs système. `M3Surface` expose des variantes standard, tonale et élevée ; les menus, dialogues et feuilles modales adoptent les formes de l'identité active.
+
+## Accessibilité
+
+Les composants de sélection reposent sur les composants Material 3 natifs. Les cartes extensibles exposent leur état développé/réduit aux services d'accessibilité ; les icônes décoratives ne sont pas annoncées deux fois.
+
+## Mouvement
+
+`ReadYouTheme` active `MotionScheme.expressive()` (ressorts) et les composants animés l'utilisent ; `M3Motion` conserve les durées/courbes de l'identité M3 d'origine.
+
+## Principes d'implémentation
+
+- Palette M3 originale préservée.
+- Thèmes clair/sombre séparés pour chaque identité.
+- Pas de dépendance aux modules RSS, base de données ou préférences de ReadYou.
+- Pas de code Kotlin GPL-3.0 copié depuis ReadYou dans cette bibliothèque.
+- Typographie : échelle M3 par défaut (comme ReadYou). ReadYou utilise Google Sans Flex, non embarquée ici ; passer `readYouFontFamily` à `M3AdaptiveTheme` pour l'appliquer.
+- Les composants héritent du thème Compose actif.
+- Les destinations de navigation et le contenu métier restent sous le contrôle de chaque application.
 
 ## Compatibilité initiale
 
 - Android `minSdk 30`, `compileSdk 36`.
 - Kotlin 2.2.21, Jetpack Compose et Material 3.
-- Gradle Android plugin 8.13.2.
+- Java 17.
 
-Ces versions constituent une base initiale et devront être validées dans Android Studio.
+La compilation doit être validée par Android Gradle Plugin et GitHub Actions avant de considérer cette version comme stable.
 
 ## Licence
 
-Aucune licence open source n'est définie dans cette première version. Choisir une licence avant toute publication publique.
+Aucune licence open source n'est définie pour M3 Design System à ce stade. Choisir une licence avant toute publication publique.
+
+
+## Identité ReadYou : code repris de ReadYou
+
+`ReadYouTheme` n'utilise plus de couleurs figées : il génère les palettes comme ReadYou (palettes tonales ZCAM, `themeIndex` 0..5,
+5 = couleurs système/fond d'écran par défaut, option AMOLED), applique Google Sans Flex et `MotionScheme.expressive()`.
+`accentColor` est converti en palette tonale complète. Composants repris : Banner, RYSelectionChip, RYExtensibleVisibility, RYSwitch, Tips,
+BlockButton (package `com.m3.designsystem.readyou`), et transitions d'axe partagé (package `motion`).
+Non repris : BottomDrawer (dépend de `androidx.compose.material` déprécié), champs texte RYTextField, FilterBar d'origine (liée au modèle de données ReadYou ; `M3FilterBar` en est une version générique).
+
+Par défaut, `ReadYouTheme` utilise les couleurs système/fond d'écran (`themeIndex = 5`), comme l'application ReadYou. Le vert du Figma reste disponible : `ReadYouTheme(themeIndex = 4)` (palette personnalisée 3C6A1C).
+
+## Composants issus du Figma (mesures relevées sur captures, non vérifiées à l'écran)
+
+`M3FilterBar` (style `IconLabelHorizontal` par défaut : pilule icône + libellé en majuscules), `M3SearchField`, `M3DateFilterRow`,
+`M3FeedItem`, `M3LargeTopBar`, `M3ExtendedFab`, `M3SelectableCard`, et en-tête de groupe de `M3ExpandableCard` (chevron dans un cercle).
+
+Composants issus de l'application réelle : `M3ArticleItem`, `M3PalettePicker`, `M3SettingItem`, `M3SwitchSettingItem`, `M3SectionHeader`.
+
+Dialogues : `M3Dialog` (avec icône optionnelle, titre centré), `M3RadioDialog`. Feuille modale ReadYou : poignée 30x4 dp, marge 28 dp, élévation tonale 6 dp.
+Le module `demo` présente tous les composants ; sélecteur de palette = index du thème ReadYou (5 = couleurs système).
