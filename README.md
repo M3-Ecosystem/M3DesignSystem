@@ -107,3 +107,9 @@ Composants issus de l'application réelle : `M3ArticleItem`, `M3PalettePicker`, 
 
 Dialogues : `M3Dialog` (avec icône optionnelle, titre centré), `M3RadioDialog`. Feuille modale ReadYou : poignée 30x4 dp, marge 28 dp, élévation tonale 6 dp.
 Le module `demo` présente tous les composants ; sélecteur de palette = index du thème ReadYou (5 = couleurs système).
+
+## Calculatrice pilote (`:calculator`)
+
+Petite application qui utilise M3DesignSystem : `M3AdaptiveTheme` (ReadYou ou M3 Original), `M3TopBar`, `M3Card`, `M3SegmentedButton`,
+`M3AnimatedVisibility`, `M3PalettePicker`. La logique de calcul (`CalculatorEngine`, `CalcModel`) est en Kotlin pur, testée par
+`:calculator:testDebugUnitTest`. L'APK est publié par la CI (artefact `m3-calculator-debug-apk`).
