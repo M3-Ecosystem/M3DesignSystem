@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -101,6 +102,7 @@ private val ModelSaver = listSaver<CalcModel, Any>(
     restore = { CalcModel(it[0] as String, it[1] as Boolean, it[2] as Boolean) }
 )
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun CalculatorScreen(
     model: CalcModel,
