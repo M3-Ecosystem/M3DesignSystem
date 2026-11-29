@@ -111,5 +111,13 @@ Le module `demo` présente tous les composants ; sélecteur de palette = index d
 ## Calculatrice pilote (`:calculator`)
 
 Petite application qui utilise M3DesignSystem : `M3AdaptiveTheme` (ReadYou ou M3 Original), `M3TopBar`, `M3Card`, `M3SegmentedButton`,
-`M3AnimatedVisibility`, `M3PalettePicker`. La logique de calcul (`CalculatorEngine`, `CalcModel`) est en Kotlin pur, testée par
-`:calculator:testDebugUnitTest`. L'APK est publié par la CI (artefact `m3-calculator-debug-apk`).
+`M3AnimatedVisibility`, `M3PalettePicker`. Fonctions : calcul avec priorités, parenthèses, fonctions scientifiques (sin, cos, tan, ln, log, √, x², xʸ, n!, π, e, DEG/RAD), historique conservé entre les lancements, copie du résultat par appui long, disposition adaptée au paysage et aux grands écrans. La logique (`CalculatorEngine`, `CalcModel`, `HistoryCodec`) est en Kotlin pur, testée par
+`:calculator:testDebugUnitTest` (79 tests). L'APK est publié par la CI (artefact `m3-calculator-debug-apk`).
+
+### Convertisseur (13 catégories)
+
+Longueur, surface, volume, masse, température, vitesse, puissance, énergie, pression, temps, angle, données et devises.
+Chaque catégorie propose toutes ses unités avec recherche et épinglage ; le choix des unités est mémorisé.
+Le moteur (`converter/UnitConverter`) travaille en BigDecimal avec les définitions exactes des unités (ex. 1 Mio = 1 048 576 o,
+1 gallon US = 3,785411784 L) ; les tests vérifient aussi l'aller-retour de chaque paire d'unités.
+Les devises (≈ 50, dont FCFA) utilisent des taux téléchargés (fawazahmed0/currency-api), gardés en cache hors ligne.

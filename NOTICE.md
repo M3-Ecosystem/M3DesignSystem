@@ -11,3 +11,10 @@ Fichiers repris de ReadYou, adaptés (paquets renommés, dépendances applicativ
 - `theme/ReadYouFonts.kt` et `res/font/google_sans_flex.ttf` : définitions de polices reprises de ReadYou ; le fichier de police a sa propre licence (à vérifier).
 
 Fichiers écrits pour ce projet à partir de valeurs observées dans ReadYou : `M3FilterBar`, `M3ListDetail`, `M3*` (enveloppes).
+
+## Convertisseur de la calculatrice
+
+Les 13 catégories et la liste des unités du convertisseur (module `:calculator`) s'inspirent de **yetCalc**
+(https://github.com/Yet-Zio/yetCalc, licence BSD 3-Clause, © 2025 Yet-Zio). Aucun code de yetCalc n'est repris :
+le moteur de conversion est écrit ici, avec les définitions exactes des unités. Les taux de change viennent de
+**fawazahmed0/currency-api** (https://github.com/fawazahmed0/exchange-api), téléchargés à l'exécution.
