@@ -38,6 +38,24 @@ object UnitConverter {
     fun format(value: BigDecimal?): String =
         if (value == null) "—" else CalculatorEngine.format(value).replace('.', ',')
 
+    private const val NO_BREAK_SPACE = '\u00A0'
+
+    /**
+     * Sépare les milliers de la partie entière avec une espace insécable (« 2 396 629,2926739 »).
+     * Les notations scientifiques et les textes non numériques restent inchangés.
+     */
+    fun group(text: String): String {
+        if ('E' in text) return text
+        val negative = text.startsWith(MINUS)
+        val body = if (negative) text.drop(1) else text
+        val comma = body.indexOf(',')
+        val integer = if (comma >= 0) body.substring(0, comma) else body
+        val rest = if (comma >= 0) body.substring(comma) else ""
+        if (integer.isEmpty() || !integer.all { it.isDigit() }) return text
+        val grouped = integer.reversed().chunked(3).joinToString(NO_BREAK_SPACE.toString()).reversed()
+        return (if (negative) MINUS.toString() else "") + grouped + rest
+    }
+
     /** Texte court (6 chiffres significatifs) pour la ligne « 1 m = 3,28084 ft ». */
     fun formatShort(value: BigDecimal?): String {
         if (value == null) return "—"
@@ -75,8 +93,11 @@ data class NumberInput(val text: String = "") {
     /** Valeur saisie ; 0 si le texte est vide ou incomplet. */
     fun value(): BigDecimal = text.replace(MINUS, '-').toBigDecimalOrNull() ?: BigDecimal.ZERO
 
-    /** Texte affiché : « 0 » si vide, virgule décimale. */
-    fun display(): String = if (text.isEmpty()) "0" else text.replace('.', ',')
+    /** Texte affiché : « 0 » si vide, virgule décimale, milliers séparés si [grouped]. */
+    fun display(grouped: Boolean = false): String {
+        val shown = if (text.isEmpty()) "0" else text.replace('.', ',')
+        return if (grouped) UnitConverter.group(shown) else shown
+    }
 
     private companion object {
         const val MAX_DIGITS = 15

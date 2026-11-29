@@ -132,6 +132,22 @@ class ConverterTest {
     @Test fun shortFormatKeepsSixDigits() = assertEquals("3,28084", UnitConverter.formatShort(BigDecimal("3.280839895")))
     @Test fun nullResultShowsDash() = assertEquals("—", UnitConverter.format(null))
 
+    // --- séparation des milliers ---
+    private val nbsp = "\u00A0"
+    @Test fun groupSeparatesThousands() = assertEquals("2${nbsp}396${nbsp}629,2926739", UnitConverter.group("2396629,2926739"))
+    @Test fun groupLeavesSmallNumbers() = assertEquals("999", UnitConverter.group("999"))
+    @Test fun groupFourDigits() = assertEquals("1${nbsp}000", UnitConverter.group("1000"))
+    @Test fun groupKeepsTheDecimalPartIntact() = assertEquals("0,5", UnitConverter.group("0,5"))
+    @Test fun groupHandlesNegativeNumbers() = assertEquals("−1${nbsp}234${nbsp}567,5", UnitConverter.group("−1234567,5"))
+    @Test fun groupIgnoresScientificNotation() = assertEquals("1E+18", UnitConverter.group("1E+18"))
+    @Test fun groupIgnoresTheDash() = assertEquals("—", UnitConverter.group("—"))
+    @Test fun groupWorksWhileTypingTheComma() = assertEquals("1${nbsp}234,", UnitConverter.group("1234,"))
+    @Test fun inputDisplayGroupsOnlyWhenAsked() {
+        val input = "40000".fold(NumberInput()) { n, c -> n.digit(c) }
+        assertEquals("40000", input.display())
+        assertEquals("40${nbsp}000", input.display(grouped = true))
+    }
+
     // --- devises ---
     private val sample = """{"date":"2025-01-15","eur":{"usd":1.08,"gbp":0.84,"xof":655.957,"jpy":160.5,"btc":0.00001}}"""
 

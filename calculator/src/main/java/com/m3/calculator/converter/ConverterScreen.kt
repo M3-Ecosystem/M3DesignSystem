@@ -114,6 +114,9 @@ fun ConverterScreen(store: ConverterStore, onBack: () -> Unit, onCopy: (String) 
     val to = units.firstOrNull { it.id == toId } ?: units.firstOrNull()
     val result = if (from != null && to != null) UnitConverter.convert(input.value(), from, to) else null
     val resultText = UnitConverter.format(result)
+    // Milliers séparés uniquement pour les devises (le texte copié reste sans espaces).
+    val grouped = category == UnitCategory.CURRENCY
+    val resultShown = if (grouped) UnitConverter.group(resultText) else resultText
 
     fun saveUnits(newFrom: String, newTo: String) {
         fromId = newFrom
@@ -190,7 +193,7 @@ fun ConverterScreen(store: ConverterStore, onBack: () -> Unit, onCopy: (String) 
                         if (from != null && to != null) {
                             ValueCard(
                                 unit = from,
-                                valueText = input.display(),
+                                valueText = input.display(grouped),
                                 container = MaterialTheme.colorScheme.surfaceContainerHigh,
                                 onPickUnit = { picker = 1 },
                                 onLongClickValue = null,
@@ -198,7 +201,7 @@ fun ConverterScreen(store: ConverterStore, onBack: () -> Unit, onCopy: (String) 
                             )
                             ValueCard(
                                 unit = to,
-                                valueText = resultText,
+                                valueText = resultShown,
                                 container = MaterialTheme.colorScheme.primaryContainer,
                                 onPickUnit = { picker = 2 },
                                 onLongClickValue = if (result != null) ({ onCopy(resultText.replace(MINUS, '-')) }) else null,

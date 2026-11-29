@@ -83,7 +83,6 @@ class MainActivity : ComponentActivity() {
             Toast.makeText(this, "Copié : $text", Toast.LENGTH_SHORT).show()
         }
         setContent {
-            var identity by rememberSaveable { mutableStateOf("readyou") }
             var darkChoice by rememberSaveable { mutableStateOf("system") }
             var themeIndex by rememberSaveable { mutableStateOf(5) }
             var mode by rememberSaveable { mutableStateOf("calc") }
@@ -105,7 +104,7 @@ class MainActivity : ComponentActivity() {
             }
 
             M3AdaptiveTheme(
-                style = if (identity == "readyou") M3ThemeStyle.ReadYou else M3ThemeStyle.Original,
+                style = M3ThemeStyle.ReadYou,
                 darkTheme = dark,
                 readYouThemeIndex = themeIndex
             ) {
@@ -137,8 +136,6 @@ class MainActivity : ComponentActivity() {
                     },
                     onCopy = copy,
                     onOpenConverter = { mode = "converter" },
-                    identity = identity,
-                    onIdentityChange = { identity = it },
                     darkChoice = darkChoice,
                     onDarkChoiceChange = { darkChoice = it },
                     themeIndex = themeIndex,
@@ -164,8 +161,6 @@ private fun CalculatorScreen(
     onClearHistory: () -> Unit,
     onCopy: (String) -> Unit,
     onOpenConverter: () -> Unit,
-    identity: String,
-    onIdentityChange: (String) -> Unit,
     darkChoice: String,
     onDarkChoiceChange: (String) -> Unit,
     themeIndex: Int,
@@ -204,12 +199,6 @@ private fun CalculatorScreen(
                 M3AnimatedVisibility(visible = showSettings) {
                     M3Card(Modifier.padding(horizontal = 16.dp)) {
                         M3SegmentedButton(
-                            options = listOf(M3SegmentOption("ReadYou", "readyou"), M3SegmentOption("M3 Original", "original")),
-                            selectedValue = identity,
-                            onSelectionChange = onIdentityChange,
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                        M3SegmentedButton(
                             options = listOf(
                                 M3SegmentOption("Système", "system"),
                                 M3SegmentOption("Clair", "light"),
@@ -219,13 +208,11 @@ private fun CalculatorScreen(
                             onSelectionChange = onDarkChoiceChange,
                             modifier = Modifier.fillMaxWidth()
                         )
-                        if (identity == "readyou") {
-                            M3PalettePicker(
-                                palettes = extractTonalPalettesFromUserWallpaper(),
-                                selectedIndex = themeIndex,
-                                onSelected = onThemeIndexChange
-                            )
-                        }
+                        M3PalettePicker(
+                            palettes = extractTonalPalettesFromUserWallpaper(),
+                            selectedIndex = themeIndex,
+                            onSelected = onThemeIndexChange
+                        )
                     }
                 }
                 when {
