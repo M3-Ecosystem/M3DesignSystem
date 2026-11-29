@@ -1,0 +1,86 @@
+package com.m3.calculator.converter
+
+import com.m3.calculator.CalculatorEngine
+import com.m3.calculator.MINUS
+import java.math.BigDecimal
+import java.math.MathContext
+
+/** Conversion entre deux unités d'une même catégorie, en BigDecimal (34 chiffres de travail). */
+object UnitConverter {
+    private val mc = MathContext(34)
+
+    private fun toBase(unit: UnitDef, value: BigDecimal): BigDecimal? = when (unit.kind) {
+        UnitKind.LINEAR -> unit.factor.multiply(value, mc).add(unit.offset, mc)
+        UnitKind.DBM -> {
+            val watts = Math.pow(10.0, value.toDouble() / 10.0) / 1000.0
+            if (watts.isNaN() || watts.isInfinite()) null else BigDecimal(watts)
+        }
+    }
+
+    private fun fromBase(unit: UnitDef, base: BigDecimal): BigDecimal? = when (unit.kind) {
+        UnitKind.LINEAR -> base.subtract(unit.offset, mc).divide(unit.factor, mc)
+        UnitKind.DBM -> {
+            if (base.signum() <= 0) null else {
+                val dbm = 10.0 * Math.log10(base.toDouble() * 1000.0)
+                if (dbm.isNaN() || dbm.isInfinite()) null else BigDecimal(dbm).round(MathContext(14))
+            }
+        }
+    }
+
+    /** Retourne null si le résultat n'est pas défini (ex. dBm d'une puissance nulle ou négative). */
+    fun convert(value: BigDecimal, from: UnitDef, to: UnitDef): BigDecimal? {
+        if (from.id == to.id) return value
+        val base = toBase(from, value) ?: return null
+        return fromBase(to, base)
+    }
+
+    /** Texte d'un résultat : 15 chiffres significatifs, virgule décimale. */
+    fun format(value: BigDecimal?): String =
+        if (value == null) "—" else CalculatorEngine.format(value).replace('.', ',')
+
+    /** Texte court (6 chiffres significatifs) pour la ligne « 1 m = 3,28084 ft ». */
+    fun formatShort(value: BigDecimal?): String {
+        if (value == null) return "—"
+        val rounded = value.round(MathContext(6))
+        return CalculatorEngine.format(rounded).replace('.', ',')
+    }
+}
+
+/** Saisie d'un nombre au clavier du convertisseur (chiffres, virgule, signe, retour, effacement). */
+data class NumberInput(val text: String = "") {
+    fun digit(d: Char): NumberInput {
+        val digits = text.count { it.isDigit() }
+        if (digits >= MAX_DIGITS) return this
+        return when (text.trimStart(MINUS)) {
+            "0" -> NumberInput(text.dropLast(1) + d)
+            else -> NumberInput(text + d)
+        }
+    }
+
+    fun dot(): NumberInput = when {
+        '.' in text -> this
+        text.isEmpty() || text == MINUS.toString() -> NumberInput(text + "0.")
+        else -> NumberInput("$text.")
+    }
+
+    fun negate(): NumberInput = when {
+        text.isEmpty() -> NumberInput(MINUS.toString())
+        text.startsWith(MINUS) -> NumberInput(text.drop(1))
+        else -> NumberInput(MINUS + text)
+    }
+
+    fun backspace(): NumberInput = NumberInput(text.dropLast(1))
+    fun clear(): NumberInput = NumberInput()
+
+    /** Valeur saisie ; 0 si le texte est vide ou incomplet. */
+    fun value(): BigDecimal = text.replace(MINUS, '-').toBigDecimalOrNull() ?: BigDecimal.ZERO
+
+    /** Texte affiché : « 0 » si vide, virgule décimale. */
+    fun display(): String = if (text.isEmpty()) "0" else text.replace('.', ',')
+
+    private companion object {
+        const val MAX_DIGITS = 15
+    }
+}
+
+private operator fun Char.plus(other: String): String = this.toString() + other

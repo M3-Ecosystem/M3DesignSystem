@@ -7,6 +7,7 @@ import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -19,11 +20,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
@@ -33,11 +32,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Functions
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -51,14 +50,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -73,6 +67,8 @@ import com.m3.designsystem.components.M3TopBar
 import com.m3.designsystem.theme.M3AdaptiveTheme
 import com.m3.designsystem.theme.M3ThemeStyle
 import com.m3.designsystem.theme.palette.dynamic.extractTonalPalettesFromUserWallpaper
+import com.m3.calculator.converter.ConverterScreen
+import com.m3.calculator.converter.ConverterStore
 
 private const val MAX_HISTORY = 100
 
@@ -80,10 +76,17 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val store = HistoryStore(applicationContext)
+        val converterStore = ConverterStore(applicationContext)
+        val copy: (String) -> Unit = { text ->
+            val clipboard = getSystemService(ClipboardManager::class.java)
+            clipboard.setPrimaryClip(ClipData.newPlainText("Résultat", text))
+            Toast.makeText(this, "Copié : $text", Toast.LENGTH_SHORT).show()
+        }
         setContent {
             var identity by rememberSaveable { mutableStateOf("readyou") }
             var darkChoice by rememberSaveable { mutableStateOf("system") }
             var themeIndex by rememberSaveable { mutableStateOf(5) }
+            var mode by rememberSaveable { mutableStateOf("calc") }
             var model by rememberSaveable(stateSaver = ModelSaver) { mutableStateOf(CalcModel()) }
             val history = remember { mutableStateListOf<HistoryEntry>().also { it.addAll(store.load()) } }
 
@@ -106,7 +109,10 @@ class MainActivity : ComponentActivity() {
                 darkTheme = dark,
                 readYouThemeIndex = themeIndex
             ) {
-                CalculatorScreen(
+                if (mode == "converter") {
+                    BackHandler { mode = "calc" }
+                    ConverterScreen(store = converterStore, onBack = { mode = "calc" }, onCopy = copy)
+                } else CalculatorScreen(
                     model = model,
                     history = history,
                     onKey = { key ->
@@ -129,11 +135,8 @@ class MainActivity : ComponentActivity() {
                         history.clear()
                         store.save(history)
                     },
-                    onCopy = { text ->
-                        val clipboard = getSystemService(ClipboardManager::class.java)
-                        clipboard.setPrimaryClip(ClipData.newPlainText("Résultat", text))
-                        Toast.makeText(this@MainActivity, "Copié : $text", Toast.LENGTH_SHORT).show()
-                    },
+                    onCopy = copy,
+                    onOpenConverter = { mode = "converter" },
                     identity = identity,
                     onIdentityChange = { identity = it },
                     darkChoice = darkChoice,
@@ -160,6 +163,7 @@ private fun CalculatorScreen(
     onPickHistory: (HistoryEntry) -> Unit,
     onClearHistory: () -> Unit,
     onCopy: (String) -> Unit,
+    onOpenConverter: () -> Unit,
     identity: String,
     onIdentityChange: (String) -> Unit,
     darkChoice: String,
@@ -180,6 +184,9 @@ private fun CalculatorScreen(
                 M3TopBar(
                     title = "Calculatrice",
                     actions = {
+                        IconButton(onClick = onOpenConverter) {
+                            Icon(Icons.Default.SwapHoriz, contentDescription = "Convertisseur")
+                        }
                         IconButton(onClick = { showHistory = true }) {
                             Icon(Icons.Default.History, contentDescription = "Historique")
                         }
@@ -346,9 +353,9 @@ private fun Display(model: CalcModel, onCopy: (String) -> Unit, modifier: Modifi
     }
 }
 
-private enum class KeyRole { Digit, Function, Operator, Equals }
-
 private data class KeySpec(val label: String, val description: String, val key: Key, val role: KeyRole)
+
+private fun KeySpec.toPadKey(onKey: (Key) -> Unit) = PadKey(label, description, role) { onKey(key) }
 
 private fun digit(d: Char) = KeySpec(d.toString(), d.toString(), Key.Digit(d), KeyRole.Digit)
 
@@ -400,8 +407,7 @@ private fun sciRows(degrees: Boolean): List<List<KeySpec?>> = listOf(
 @Composable
 private fun Keypad(onKey: (Key) -> Unit, modifier: Modifier = Modifier, flexible: Boolean) {
     KeyGrid(
-        rows = keyRows,
-        onKey = onKey,
+        rows = keyRows.map { row -> row.map { spec -> spec?.toPadKey(onKey) } },
         modifier = modifier,
         flexible = flexible,
         fixedHeight = 72,
@@ -413,82 +419,11 @@ private fun Keypad(onKey: (Key) -> Unit, modifier: Modifier = Modifier, flexible
 @Composable
 private fun SciPad(onKey: (Key) -> Unit, degrees: Boolean, modifier: Modifier = Modifier, flexible: Boolean) {
     KeyGrid(
-        rows = sciRows(degrees),
-        onKey = onKey,
+        rows = sciRows(degrees).map { row -> row.map { spec -> spec?.toPadKey(onKey) } },
         modifier = modifier,
         flexible = flexible,
         fixedHeight = 48,
         textStyle = MaterialTheme.typography.titleMedium,
         spacing = 8
     )
-}
-
-@Composable
-private fun KeyGrid(
-    rows: List<List<KeySpec?>>,
-    onKey: (Key) -> Unit,
-    modifier: Modifier,
-    flexible: Boolean,
-    fixedHeight: Int,
-    textStyle: TextStyle,
-    spacing: Int
-) {
-    val haptic = LocalHapticFeedback.current
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(spacing.dp)) {
-        rows.forEach { row ->
-            Row(
-                (if (flexible) Modifier.weight(1f) else Modifier).fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(spacing.dp)
-            ) {
-                row.forEach { spec ->
-                    val cell = Modifier.weight(1f).let { if (flexible) it.fillMaxHeight() else it.height(fixedHeight.dp) }
-                    if (spec == null) {
-                        Spacer(cell)
-                    } else {
-                        CalcKey(
-                            spec = spec,
-                            textStyle = textStyle,
-                            modifier = cell,
-                            onClick = {
-                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                onKey(spec.key)
-                            }
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun CalcKey(spec: KeySpec, textStyle: TextStyle, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val colors = MaterialTheme.colorScheme
-    val container = when (spec.role) {
-        KeyRole.Digit -> colors.surfaceContainerHigh
-        KeyRole.Function -> colors.secondaryContainer
-        KeyRole.Operator -> colors.tertiaryContainer
-        KeyRole.Equals -> colors.primary
-    }
-    val content = when (spec.role) {
-        KeyRole.Digit -> colors.onSurface
-        KeyRole.Function -> colors.onSecondaryContainer
-        KeyRole.Operator -> colors.onTertiaryContainer
-        KeyRole.Equals -> colors.onPrimary
-    }
-    Surface(
-        onClick = onClick,
-        modifier = modifier.semantics { contentDescription = spec.description },
-        shape = MaterialTheme.shapes.extraLarge,
-        color = container,
-        contentColor = content
-    ) {
-        Box(contentAlignment = Alignment.Center) {
-            Text(
-                text = spec.label,
-                style = textStyle,
-                modifier = Modifier.clearAndSetSemantics { }
-            )
-        }
-    }
 }
