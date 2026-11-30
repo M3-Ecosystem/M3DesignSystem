@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -83,12 +84,23 @@ private fun CalcKey(key: PadKey, textStyle: TextStyle, onClick: () -> Unit, modi
         KeyRole.Operator -> colors.tertiaryContainer
         KeyRole.Equals -> colors.primary
     }
-    val content = when (key.role) {
+    val preferredContent = when (key.role) {
         KeyRole.Digit -> colors.onSurface
         KeyRole.Function -> colors.onSecondaryContainer
         KeyRole.Operator -> colors.onTertiaryContainer
         KeyRole.Equals -> colors.onPrimary
     }
+    // Preserve the palette's intended foreground whenever it meets WCAG AA.
+    // Fall back to the higher-contrast black/white foreground when a palette
+    // produces an unreadable key (notably the first M3 brand palette).
+    val backgroundLuminance = container.luminance()
+    val foregroundLuminance = preferredContent.luminance()
+    val contrast = (maxOf(backgroundLuminance, foregroundLuminance) + 0.05f) /
+        (minOf(backgroundLuminance, foregroundLuminance) + 0.05f)
+    val blackContrast = (backgroundLuminance + 0.05f) / 0.05f
+    val whiteContrast = 1.05f / (backgroundLuminance + 0.05f)
+    val content = if (contrast >= 4.5f) preferredContent
+        else if (blackContrast >= whiteContrast) Color.Black else Color.White
     Surface(
         onClick = onClick,
         modifier = modifier.semantics { contentDescription = key.description },
@@ -98,9 +110,19 @@ private fun CalcKey(key: PadKey, textStyle: TextStyle, onClick: () -> Unit, modi
     ) {
         Box(contentAlignment = Alignment.Center) {
             if (key.icon != null) {
-                Icon(key.icon, contentDescription = null, modifier = Modifier.clearAndSetSemantics { })
+                Icon(
+                    key.icon,
+                    contentDescription = null,
+                    tint = content,
+                    modifier = Modifier.clearAndSetSemantics { }
+                )
             } else {
-                Text(text = key.label, style = textStyle, modifier = Modifier.clearAndSetSemantics { })
+                Text(
+                    text = key.label,
+                    style = textStyle,
+                    color = content,
+                    modifier = Modifier.clearAndSetSemantics { }
+                )
             }
         }
     }
