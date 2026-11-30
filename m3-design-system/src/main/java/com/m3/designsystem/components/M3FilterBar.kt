@@ -35,6 +35,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import com.m3.designsystem.theme.palette.LocalReadYouThemeIndex
+import com.m3.designsystem.theme.palette.ReadYouPalette
 import com.m3.designsystem.theme.palette.onDark
 
 /** Destination de la barre de filtres : icône contour (inactif) et icône pleine (actif). */
@@ -68,7 +69,7 @@ fun M3FilterBar(
     val view = LocalView.current
     val colors = MaterialTheme.colorScheme
     val themeIndex = LocalReadYouThemeIndex.current
-    val indicator = if (themeIndex == 5 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+    val indicator = if (themeIndex == ReadYouPalette.SYSTEM && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
         colors.secondaryContainer
     } else {
         colors.primaryContainer

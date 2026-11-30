@@ -207,6 +207,41 @@ data class TonalPalettes(
 
     companion object {
 
+        /**
+         * Palette « M3 » commune aux applications M3, construite à partir des couleurs de leurs icônes :
+         * surfaces vert sauge, primaire bleu marine, secondaire crème, tertiaire indigo.
+         * Une palette tonale classique n'a qu'une teinte ; ici chaque famille a la sienne.
+         */
+        @Composable
+        @Stable
+        fun m3BrandPalettes(): TonalPalettes {
+            val navy = M3BrandColors.navy.toTonalPalettes()
+            val cream = M3BrandColors.cream.toTonalPalettes()
+            val indigo = M3BrandColors.indigo.toTonalPalettes()
+            val sage = M3BrandColors.sage.toTonalPalettes()
+            // La teinte tertiaire d'une palette est décalée de +60° : on part de l'indigo moins 60°.
+            val indigoSource = TonalPalettes(hue = indigo.hue - 60.0, primaryChroma = indigo.primaryChroma)
+            val palettes = TonalPalettes(hue = navy.hue, primaryChroma = navy.primaryChroma)
+            tonalTokens.forEach { tone ->
+                palettes.primary[tone] = navy primary tone
+                palettes.secondary[tone] = cream secondary tone
+                palettes.tertiary[tone] = indigoSource tertiary tone
+                // Surfaces un peu plus teintées de sauge que les palettes standard (chroma/4 et /3 au lieu de /8 et /6).
+                palettes.neutral[tone] = zcamLch(
+                    L = tone.toZcamLightness(),
+                    C = MaterialYouStandard.sRGBLightnessChromaMap.getValue(tone) / 4.0,
+                    h = sage.hue,
+                ).clampToRgb().toColor()
+                palettes.neutralVariant[tone] = zcamLch(
+                    L = tone.toZcamLightness(),
+                    C = MaterialYouStandard.sRGBLightnessChromaMap.getValue(tone) / 3.0,
+                    h = sage.hue,
+                ).clampToRgb().toColor()
+                palettes error tone
+            }
+            return palettes
+        }
+
         @Composable
         @Stable
         fun Color.toTonalPalettes(): TonalPalettes {
@@ -249,4 +284,12 @@ object ColorResourceHelper {
     fun getColor(context: Context, @ColorRes id: Int): Color {
         return Color(context.resources.getColor(id, context.theme))
     }
+}
+
+/** Couleurs relevées sur l'icône officielle de la famille d'applications M3. */
+object M3BrandColors {
+    val sage = Color(0xFFB2C3B0)
+    val cream = Color(0xFFEBE8D5)
+    val navy = Color(0xFF22304C)
+    val indigo = Color(0xFF5151E6)
 }

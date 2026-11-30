@@ -76,6 +76,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val store = HistoryStore(applicationContext)
+        val settings = SettingsStore(applicationContext)
         val converterStore = ConverterStore(applicationContext)
         val copy: (String) -> Unit = { text ->
             val clipboard = getSystemService(ClipboardManager::class.java)
@@ -83,8 +84,8 @@ class MainActivity : ComponentActivity() {
             Toast.makeText(this, "Copié : $text", Toast.LENGTH_SHORT).show()
         }
         setContent {
-            var darkChoice by rememberSaveable { mutableStateOf("system") }
-            var themeIndex by rememberSaveable { mutableStateOf(5) }
+            var darkChoice by rememberSaveable { mutableStateOf(settings.darkChoice()) }
+            var themeIndex by rememberSaveable { mutableStateOf(settings.themeIndex()) }
             var mode by rememberSaveable { mutableStateOf("calc") }
             var model by rememberSaveable(stateSaver = ModelSaver) { mutableStateOf(CalcModel()) }
             val history = remember { mutableStateListOf<HistoryEntry>().also { it.addAll(store.load()) } }
@@ -137,9 +138,15 @@ class MainActivity : ComponentActivity() {
                     onCopy = copy,
                     onOpenConverter = { mode = "converter" },
                     darkChoice = darkChoice,
-                    onDarkChoiceChange = { darkChoice = it },
+                    onDarkChoiceChange = {
+                        darkChoice = it
+                        settings.saveDarkChoice(it)
+                    },
                     themeIndex = themeIndex,
-                    onThemeIndexChange = { themeIndex = it }
+                    onThemeIndexChange = {
+                        themeIndex = it
+                        settings.saveThemeIndex(it)
+                    }
                 )
             }
         }
@@ -200,7 +207,7 @@ private fun CalculatorScreen(
                     M3Card(Modifier.padding(horizontal = 16.dp)) {
                         M3SegmentedButton(
                             options = listOf(
-                                M3SegmentOption("Système", "system"),
+                                M3SegmentOption("Auto", "system"),
                                 M3SegmentOption("Clair", "light"),
                                 M3SegmentOption("Sombre", "dark")
                             ),

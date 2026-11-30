@@ -17,6 +17,7 @@ import androidx.compose.ui.text.font.FontFamily
 import com.m3.designsystem.theme.palette.LocalReadYouAmoled
 import com.m3.designsystem.theme.palette.LocalReadYouDarkTheme
 import com.m3.designsystem.theme.palette.LocalReadYouThemeIndex
+import com.m3.designsystem.theme.palette.ReadYouPalette
 import com.m3.designsystem.theme.palette.LocalTonalPalettes
 import com.m3.designsystem.theme.palette.TonalPalettes.Companion.toTonalPalettes
 import com.m3.designsystem.theme.palette.core.ProvideZcamViewingConditions
@@ -57,14 +58,14 @@ fun M3OriginalTheme(
  * Identité ReadYou : indépendante de M3OriginalTheme. Palette générée comme dans ReadYou (palettes tonales ZCAM),
  * police Google Sans Flex, MotionScheme expressif.
  *
- * @param themeIndex 0 bleu, 1 rose, 2 violet, 3 jaune, 4 personnalisé, 5 fond d'écran / couleurs système (défaut de ReadYou).
+ * @param themeIndex position de la palette, voir [ReadYouPalette] : 0 M3 (défaut), 1 bleu, 2 rose, 3 violet, 4 jaune, 5 personnalisé, 6 couleurs système (Material You).
  * @param amoled surfaces noires en thème sombre.
  */
 @Composable
 fun ReadYouTheme(
     darkTheme: Boolean = false,
     accentColor: Color? = null,
-    themeIndex: Int = 5,
+    themeIndex: Int = ReadYouPalette.M3,
     amoled: Boolean = false,
     content: @Composable () -> Unit
 ) = M3AdaptiveTheme(
@@ -77,7 +78,7 @@ fun ReadYouTheme(
 )
 
 /**
- * Point d'entrée avancé. Pour ReadYou, `dynamicColor` est ignoré : c'est `readYouThemeIndex` (5 = système) qui décide.
+ * Point d'entrée avancé. Pour ReadYou, `dynamicColor` est ignoré : c'est `readYouThemeIndex` (6 = système, voir [ReadYouPalette]) qui décide.
  * Pour M3 d'origine, `dynamicColor` active les couleurs dynamiques Android 12+ (désactivées par défaut).
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -89,7 +90,7 @@ fun M3AdaptiveTheme(
     accentColor: Color? = null,
     /** Famille de police ReadYou (par défaut Google Sans Flex, fichier repris de ReadYou). */
     readYouFontFamily: FontFamily = GoogleSansFontFamily,
-    readYouThemeIndex: Int = 5,
+    readYouThemeIndex: Int = ReadYouPalette.M3,
     readYouAmoled: Boolean = false,
     content: @Composable () -> Unit
 ) {
@@ -99,17 +100,8 @@ fun M3AdaptiveTheme(
         val palettes = if (accentColor != null) {
             accentColor.toTonalPalettes()
         } else {
-            wallpaperPalettes[
-                if (readYouThemeIndex >= wallpaperPalettes.size) {
-                    when {
-                        wallpaperPalettes.size == 5 -> 0
-                        wallpaperPalettes.size > 5 -> 5
-                        else -> 0
-                    }
-                } else {
-                    readYouThemeIndex
-                }
-            ]
+            // Position inconnue (ex. couleurs système indisponibles) : palette M3.
+            wallpaperPalettes[if (readYouThemeIndex in wallpaperPalettes.indices) readYouThemeIndex else ReadYouPalette.M3]
         }
         ProvideZcamViewingConditions {
             CompositionLocalProvider(

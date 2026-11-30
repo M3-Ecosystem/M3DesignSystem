@@ -18,3 +18,8 @@ Les 13 catégories et la liste des unités du convertisseur (module `:calculator
 (https://github.com/Yet-Zio/yetCalc, licence BSD 3-Clause, © 2025 Yet-Zio). Aucun code de yetCalc n'est repris :
 le moteur de conversion est écrit ici, avec les définitions exactes des unités. Les taux de change viennent de
 **fawazahmed0/currency-api** (https://github.com/fawazahmed0/exchange-api), téléchargés à l'exécution.
+
+## Icône et couleurs de marque
+
+L'icône de M3Calculatrice et les couleurs de la palette M3 proviennent du logo officiel de la famille d'applications M3
+(création de l'auteur du projet).

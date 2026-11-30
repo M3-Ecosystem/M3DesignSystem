@@ -80,7 +80,7 @@ class MainActivity : ComponentActivity() {
             var useReadYou by remember { mutableStateOf(true) }
             var forceDark by remember { mutableStateOf<Boolean?>(null) }
             var dynamicColors by remember { mutableStateOf(false) }
-            var themeIndex by remember { mutableIntStateOf(5) }
+            var themeIndex by remember { mutableIntStateOf(com.m3.designsystem.theme.palette.ReadYouPalette.M3) }
             val dark = forceDark ?: isSystemInDarkTheme()
 
             M3AdaptiveTheme(

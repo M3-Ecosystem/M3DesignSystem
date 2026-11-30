@@ -36,6 +36,7 @@ fun extractTonalPalettesFromUserWallpaper(): List<TonalPalettes> {
     val customPrimaryColor = LocalReadYouCustomPrimaryColor.current
 
     val preset = mutableListOf(
+        TonalPalettes.m3BrandPalettes(),
         PresetColor.blue.toTonalPalettes(),
         PresetColor.pink.toTonalPalettes(),
         PresetColor.purple.toTonalPalettes(),
