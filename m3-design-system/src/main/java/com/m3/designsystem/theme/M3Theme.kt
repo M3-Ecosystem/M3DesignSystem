@@ -24,6 +24,8 @@ import com.m3.designsystem.theme.palette.core.ProvideZcamViewingConditions
 import com.m3.designsystem.theme.palette.dynamic.extractTonalPalettesFromUserWallpaper
 import com.m3.designsystem.theme.palette.dynamicDarkColorScheme as readYouDarkColorScheme
 import com.m3.designsystem.theme.palette.dynamicLightColorScheme as readYouLightColorScheme
+import com.m3.designsystem.theme.palette.m3BrandDarkColorScheme
+import com.m3.designsystem.theme.palette.m3BrandLightColorScheme
 
 enum class M3ThemeStyle { Original, ReadYou }
 
@@ -113,7 +115,12 @@ fun M3AdaptiveTheme(
             ) {
                 MaterialTheme(
                     motionScheme = MotionScheme.expressive(),
-                    colorScheme = if (darkTheme) readYouDarkColorScheme() else readYouLightColorScheme(),
+                    colorScheme = when {
+                        accentColor == null && readYouThemeIndex == ReadYouPalette.M3 ->
+                            if (darkTheme) m3BrandDarkColorScheme() else m3BrandLightColorScheme()
+                        darkTheme -> readYouDarkColorScheme()
+                        else -> readYouLightColorScheme()
+                    },
                     typography = readYouTypography(readYouFontFamily),
                     shapes = ReadYouShapes,
                     content = content
