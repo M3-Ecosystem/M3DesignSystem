@@ -25,6 +25,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
+import com.m3.designsystem.theme.palette.LocalReadYouThemeIndex
+import com.m3.designsystem.theme.palette.M3BrandColors
+import com.m3.designsystem.theme.palette.ReadYouPalette
 
 /** Couleur d'une touche : chiffre, fonction, opérateur ou touche principale. */
 internal enum class KeyRole { Digit, Function, Operator, Equals }
@@ -79,17 +82,19 @@ internal fun KeyGrid(
 @Composable
 private fun CalcKey(key: PadKey, textStyle: TextStyle, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
+    // Palette M3 : la touche « = » prend le vert d'accent de la marque (texte marine) ; les autres palettes gardent la couleur primaire.
+    val brandEquals = LocalReadYouThemeIndex.current == ReadYouPalette.M3
     val container = when (key.role) {
         KeyRole.Digit -> colors.surfaceContainerHigh
         KeyRole.Function -> colors.secondaryContainer
         KeyRole.Operator -> colors.tertiaryContainer
-        KeyRole.Equals -> colors.primary
+        KeyRole.Equals -> if (brandEquals) M3BrandColors.green else colors.primary
     }
     val preferredContent = when (key.role) {
         KeyRole.Digit -> colors.onSurface
         KeyRole.Function -> colors.onSecondaryContainer
         KeyRole.Operator -> colors.onTertiaryContainer
-        KeyRole.Equals -> colors.onPrimary
+        KeyRole.Equals -> if (brandEquals) M3BrandColors.navy else colors.onPrimary
     }
     // Preserve the palette's intended foreground whenever it meets WCAG AA.
     // Fall back to the higher-contrast black/white foreground when a palette

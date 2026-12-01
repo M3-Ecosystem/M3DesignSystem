@@ -239,6 +239,14 @@ data class TonalPalettes(
                 ).clampToRgb().toColor()
                 palettes error tone
             }
+            // Pastille du sélecteur (M3PalettePicker : primary 90 en haut, tertiary 90 en bas à gauche, secondary 50 en bas à droite,
+            // primary 40 pour la coche) : on y met les couleurs exactes de la marque. Seul le sélecteur lit ces tons ;
+            // le thème, lui, utilise les jeux fixes de M3BrandScheme.kt.
+            palettes.primary[90] = M3BrandColors.cream
+            palettes.tertiary[90] = M3BrandColors.indigo
+            palettes.secondary[50] = M3BrandColors.green
+            palettes.primary[40] = M3BrandColors.navy
+            palettes.primary[100] = Color.White
             return palettes
         }
 
@@ -292,4 +300,6 @@ object M3BrandColors {
     val cream = Color(0xFFEBE8D5)
     val navy = Color(0xFF22304C)
     val indigo = Color(0xFF5151E6)
+    /** Vert d'accent (point de M3Notes, 2FA, Gallery, Reader…). */
+    val green = Color(0xFF6CDC84)
 }
