@@ -110,7 +110,7 @@ Le module `demo` présente tous les composants ; sélecteur de palette = index d
 
 ## Calculatrice pilote (`:calculator`)
 
-Petite application qui utilise M3DesignSystem : `M3AdaptiveTheme` (ReadYou ou M3 Original), `M3TopBar`, `M3Card`, `M3SegmentedButton`,
+Petite application qui utilise M3DesignSystem : `M3AdaptiveTheme` (identité ReadYou), `M3TopBar`, `M3Card`, `M3SegmentedButton`,
 `M3AnimatedVisibility`, `M3PalettePicker`. Fonctions : calcul avec priorités, parenthèses, fonctions scientifiques (sin, cos, tan, ln, log, √, x², xʸ, n!, π, e, DEG/RAD), historique conservé entre les lancements, copie du résultat par appui long, disposition adaptée au paysage et aux grands écrans. La logique (`CalculatorEngine`, `CalcModel`, `HistoryCodec`) est en Kotlin pur, testée par
 `:calculator:testDebugUnitTest` (79 tests). L'APK est publié par la CI (artefact `m3-calculator-debug-apk`).
 
@@ -121,3 +121,11 @@ Chaque catégorie propose toutes ses unités avec recherche et épinglage ; le c
 Le moteur (`converter/UnitConverter`) travaille en BigDecimal avec les définitions exactes des unités (ex. 1 Mio = 1 048 576 o,
 1 gallon US = 3,785411784 L) ; les tests vérifient aussi l'aller-retour de chaque paire d'unités.
 Les devises (≈ 50, dont FCFA) utilisent des taux téléchargés (fawazahmed0/currency-api), gardés en cache hors ligne.
+
+### Palette M3 et icône officielle
+
+La palette **M3** (`ReadYouPalette.M3`, position 0, défaut) reprend les couleurs de l'icône des applications M3 :
+surfaces vert sauge (`#B2C3B0`), primaire bleu marine (`#22304C`), secondaire crème (`#EBE8D5`), tertiaire indigo (`#5151E6`).
+Les autres palettes suivent : bleu, rose, violet, jaune, personnalisé, puis **Material You** (couleurs du système, Android 12+).
+Le choix « Auto / Clair / Sombre » de la calculatrice ne concerne que le mode clair/sombre ; Material You se choisit dans les palettes.
+L'icône de la calculatrice est une icône adaptative (fond sauge, pictogramme marine, version monochrome pour les icônes thématiques).

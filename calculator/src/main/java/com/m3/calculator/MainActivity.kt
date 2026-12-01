@@ -29,10 +29,10 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Functions
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.SwapHoriz
+import androidx.compose.material.icons.rounded.Functions
+import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -76,6 +76,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val store = HistoryStore(applicationContext)
+        val settings = SettingsStore(applicationContext)
         val converterStore = ConverterStore(applicationContext)
         val copy: (String) -> Unit = { text ->
             val clipboard = getSystemService(ClipboardManager::class.java)
@@ -83,9 +84,8 @@ class MainActivity : ComponentActivity() {
             Toast.makeText(this, "Copié : $text", Toast.LENGTH_SHORT).show()
         }
         setContent {
-            var identity by rememberSaveable { mutableStateOf("readyou") }
-            var darkChoice by rememberSaveable { mutableStateOf("system") }
-            var themeIndex by rememberSaveable { mutableStateOf(5) }
+            var darkChoice by rememberSaveable { mutableStateOf(settings.darkChoice()) }
+            var themeIndex by rememberSaveable { mutableStateOf(settings.themeIndex()) }
             var mode by rememberSaveable { mutableStateOf("calc") }
             var model by rememberSaveable(stateSaver = ModelSaver) { mutableStateOf(CalcModel()) }
             val history = remember { mutableStateListOf<HistoryEntry>().also { it.addAll(store.load()) } }
@@ -105,7 +105,7 @@ class MainActivity : ComponentActivity() {
             }
 
             M3AdaptiveTheme(
-                style = if (identity == "readyou") M3ThemeStyle.ReadYou else M3ThemeStyle.Original,
+                style = M3ThemeStyle.ReadYou,
                 darkTheme = dark,
                 readYouThemeIndex = themeIndex
             ) {
@@ -137,12 +137,16 @@ class MainActivity : ComponentActivity() {
                     },
                     onCopy = copy,
                     onOpenConverter = { mode = "converter" },
-                    identity = identity,
-                    onIdentityChange = { identity = it },
                     darkChoice = darkChoice,
-                    onDarkChoiceChange = { darkChoice = it },
+                    onDarkChoiceChange = {
+                        darkChoice = it
+                        settings.saveDarkChoice(it)
+                    },
                     themeIndex = themeIndex,
-                    onThemeIndexChange = { themeIndex = it }
+                    onThemeIndexChange = {
+                        themeIndex = it
+                        settings.saveThemeIndex(it)
+                    }
                 )
             }
         }
@@ -164,8 +168,6 @@ private fun CalculatorScreen(
     onClearHistory: () -> Unit,
     onCopy: (String) -> Unit,
     onOpenConverter: () -> Unit,
-    identity: String,
-    onIdentityChange: (String) -> Unit,
     darkChoice: String,
     onDarkChoiceChange: (String) -> Unit,
     themeIndex: Int,
@@ -185,33 +187,27 @@ private fun CalculatorScreen(
                     title = "Calculatrice",
                     actions = {
                         IconButton(onClick = onOpenConverter) {
-                            Icon(Icons.Default.SwapHoriz, contentDescription = "Convertisseur")
+                            Icon(Icons.Rounded.SwapHoriz, contentDescription = "Convertisseur")
                         }
                         IconButton(onClick = { showHistory = true }) {
-                            Icon(Icons.Default.History, contentDescription = "Historique")
+                            Icon(Icons.Rounded.History, contentDescription = "Historique")
                         }
                         IconButton(onClick = { showScientific = !showScientific }) {
                             Icon(
-                                Icons.Default.Functions,
+                                Icons.Rounded.Functions,
                                 contentDescription = if (showScientific) "Masquer les fonctions scientifiques" else "Afficher les fonctions scientifiques"
                             )
                         }
                         IconButton(onClick = { showSettings = !showSettings }) {
-                            Icon(Icons.Default.Settings, contentDescription = "Réglages")
+                            Icon(Icons.Rounded.Settings, contentDescription = "Réglages")
                         }
                     }
                 )
                 M3AnimatedVisibility(visible = showSettings) {
                     M3Card(Modifier.padding(horizontal = 16.dp)) {
                         M3SegmentedButton(
-                            options = listOf(M3SegmentOption("ReadYou", "readyou"), M3SegmentOption("M3 Original", "original")),
-                            selectedValue = identity,
-                            onSelectionChange = onIdentityChange,
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                        M3SegmentedButton(
                             options = listOf(
-                                M3SegmentOption("Système", "system"),
+                                M3SegmentOption("Auto", "system"),
                                 M3SegmentOption("Clair", "light"),
                                 M3SegmentOption("Sombre", "dark")
                             ),
@@ -219,13 +215,11 @@ private fun CalculatorScreen(
                             onSelectionChange = onDarkChoiceChange,
                             modifier = Modifier.fillMaxWidth()
                         )
-                        if (identity == "readyou") {
-                            M3PalettePicker(
-                                palettes = extractTonalPalettesFromUserWallpaper(),
-                                selectedIndex = themeIndex,
-                                onSelected = onThemeIndexChange
-                            )
-                        }
+                        M3PalettePicker(
+                            palettes = extractTonalPalettesFromUserWallpaper(),
+                            selectedIndex = themeIndex,
+                            onSelected = onThemeIndexChange
+                        )
                     }
                 }
                 when {

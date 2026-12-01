@@ -10,6 +10,7 @@ const val MINUS = '−'
 const val TIMES = '×'
 const val DIVIDE = '÷'
 const val CARET = '^'
+const val PERCENT = '%'
 
 private val mc = MathContext(15, RoundingMode.HALF_UP)
 private val mcFunctions = MathContext(12, RoundingMode.HALF_UP)
@@ -20,7 +21,10 @@ private const val MAX_FACTORIAL = 30
 
 /**
  * Évaluation d'expressions : + − × ÷ ^ ! parenthèses, fonctions (sin cos tan ln log √), constantes π et e,
- * multiplication implicite (2π, 2(3+4)), signe unaire. Les parenthèses ouvertes sont fermées automatiquement.
+ * multiplication implicite (2π, 2(3+4)), signe unaire, pourcentage. Les parenthèses ouvertes sont fermées automatiquement.
+ *
+ * Pourcentage, comme la calculatrice de Google : « 50% » vaut 0,5 et « 200×10% » vaut 20 ; mais dans « 100+10% » et
+ * « 100−10% », le pourcentage porte sur ce qui précède (10 % de 100 : 110 et 90). « 100+(10)% » reste 100,1.
  */
 object CalculatorEngine {
     fun isOperator(c: Char) = c == PLUS || c == MINUS || c == TIMES || c == DIVIDE || c == CARET
@@ -58,6 +62,7 @@ object CalculatorEngine {
         data object LParen : Token
         data object RParen : Token
         data object Fact : Token
+        data object Percent : Token
     }
 
     private fun tokenize(s: String): List<Token>? {
@@ -84,6 +89,7 @@ object CalculatorEngine {
                 c == '(' -> { out += Token.LParen; i++ }
                 c == ')' -> { out += Token.RParen; i++ }
                 c == '!' -> { out += Token.Fact; i++ }
+                c == PERCENT -> { out += Token.Percent; i++ }
                 isOperator(c) -> { out += Token.Op(c); i++ }
                 else -> {
                     val name = FUNCTION_NAMES.firstOrNull { s.startsWith(it, i) }
@@ -115,9 +121,23 @@ object CalculatorEngine {
                 val symbol = (peek() as? Token.Op)?.symbol
                 if (symbol != PLUS && symbol != MINUS) return acc
                 pos++
-                val rhs = term() ?: return null
+                // « A + B% » ou « A − B% » : B% est B pour cent de A (et non B ÷ 100).
+                val rhs = if (isPlainPercent()) {
+                    val n = (tokens[pos] as Token.Num).value
+                    pos += 2
+                    acc.multiply(n, mc).movePointLeft(2)
+                } else {
+                    term() ?: return null
+                }
                 acc = if (symbol == PLUS) acc.add(rhs, mc) else acc.subtract(rhs, mc)
             }
+        }
+
+        /** Vrai si les prochains jetons sont un nombre suivi de %, qui forment à eux seuls l'opérande de droite d'un + ou d'un −. */
+        private fun isPlainPercent(): Boolean {
+            if (tokens.getOrNull(pos) !is Token.Num || tokens.getOrNull(pos + 1) !is Token.Percent) return false
+            val after = tokens.getOrNull(pos + 2)
+            return after == null || after is Token.RParen || (after is Token.Op && (after.symbol == PLUS || after.symbol == MINUS))
         }
 
         private fun term(): BigDecimal? {
@@ -163,11 +183,13 @@ object CalculatorEngine {
 
         private fun postfix(): BigDecimal? {
             var value = primary() ?: return null
-            while (peek() is Token.Fact) {
-                pos++
-                value = factorial(value) ?: return null
+            while (true) {
+                when (peek()) {
+                    is Token.Fact -> { pos++; value = factorial(value) ?: return null }
+                    is Token.Percent -> { pos++; value = value.movePointLeft(2) }
+                    else -> return value
+                }
             }
-            return value
         }
 
         private fun primary(): BigDecimal? {

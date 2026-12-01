@@ -36,6 +36,7 @@ fun extractTonalPalettesFromUserWallpaper(): List<TonalPalettes> {
     val customPrimaryColor = LocalReadYouCustomPrimaryColor.current
 
     val preset = mutableListOf(
+        TonalPalettes.m3BrandPalettes(),
         PresetColor.blue.toTonalPalettes(),
         PresetColor.pink.toTonalPalettes(),
         PresetColor.purple.toTonalPalettes(),
@@ -43,18 +44,23 @@ fun extractTonalPalettesFromUserWallpaper(): List<TonalPalettes> {
         customPrimaryColor.safeHexToColor().toTonalPalettes()
     )
 
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1 && !LocalView.current.isInEditMode) {
-        val colors = WallpaperManager.getInstance(LocalContext.current)
+    val inEditMode = LocalView.current.isInEditMode
+
+    // Couleurs système (Material You, Android 12+) : toujours proposées, même si le téléphone ne renvoie pas les
+    // couleurs du fond d'écran (cas où l'entrée « Material You » manquait). C'est la position SYSTEM de [ReadYouPalette].
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !inEditMode) {
+        preset.add(context.getSystemTonalPalettes())
+    }
+
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1 && !inEditMode) {
+        val colors = WallpaperManager.getInstance(context)
             .getWallpaperColors(WallpaperManager.FLAG_SYSTEM)
         val primary = colors?.primaryColor?.toArgb()
         val secondary = colors?.secondaryColor?.toArgb()
         val tertiary = colors?.tertiaryColor?.toArgb()
-        if (primary != null) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                preset.add(context.getSystemTonalPalettes())
-            } else {
-                preset.add(Color(primary).toTonalPalettes())
-            }
+        // Avant Android 12 : la palette « fond d'écran » prend la place de la palette système.
+        if (primary != null && Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+            preset.add(Color(primary).toTonalPalettes())
         }
         if (secondary != null) preset.add(Color(secondary).toTonalPalettes())
         if (tertiary != null) preset.add(Color(tertiary).toTonalPalettes())

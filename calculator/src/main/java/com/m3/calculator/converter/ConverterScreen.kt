@@ -20,13 +20,13 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.SwapVert
-import androidx.compose.material.icons.outlined.StarBorder
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.ArrowDropDown
+import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material.icons.rounded.SwapVert
+import androidx.compose.material.icons.rounded.StarBorder
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -114,6 +114,9 @@ fun ConverterScreen(store: ConverterStore, onBack: () -> Unit, onCopy: (String) 
     val to = units.firstOrNull { it.id == toId } ?: units.firstOrNull()
     val result = if (from != null && to != null) UnitConverter.convert(input.value(), from, to) else null
     val resultText = UnitConverter.format(result)
+    // Milliers séparés uniquement pour les devises (le texte copié reste sans espaces).
+    val grouped = category == UnitCategory.CURRENCY
+    val resultShown = if (grouped) UnitConverter.group(resultText) else resultText
 
     fun saveUnits(newFrom: String, newTo: String) {
         fromId = newFrom
@@ -132,7 +135,7 @@ fun ConverterScreen(store: ConverterStore, onBack: () -> Unit, onCopy: (String) 
         ),
         listOf(
             digitKey('1') { input = input.digit('1') }, digitKey('2') { input = input.digit('2') }, digitKey('3') { input = input.digit('3') },
-            PadKey("", "Inverser les unités", KeyRole.Operator, Icons.Default.SwapVert) {
+            PadKey("", "Inverser les unités", KeyRole.Operator, Icons.Rounded.SwapVert) {
                 if (from != null && to != null) {
                     if (result != null) input = NumberInput(CalculatorEngine.format(result))
                     saveUnits(to.id, from.id)
@@ -143,7 +146,7 @@ fun ConverterScreen(store: ConverterStore, onBack: () -> Unit, onCopy: (String) 
             PadKey("±", "Changer de signe", KeyRole.Function) { input = input.negate() },
             digitKey('0') { input = input.digit('0') },
             PadKey(",", "Virgule", KeyRole.Digit) { input = input.dot() },
-            PadKey("", "Copier le résultat", KeyRole.Equals, Icons.Default.ContentCopy) {
+            PadKey("", "Copier le résultat", KeyRole.Equals, Icons.Rounded.ContentCopy) {
                 if (result != null) onCopy(resultText.replace(MINUS, '-'))
             }
         )
@@ -157,13 +160,13 @@ fun ConverterScreen(store: ConverterStore, onBack: () -> Unit, onCopy: (String) 
                     title = "Convertisseur",
                     navigationIcon = {
                         IconButton(onClick = onBack) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Retour à la calculatrice")
+                            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Retour à la calculatrice")
                         }
                     },
                     actions = {
                         if (category == UnitCategory.CURRENCY) {
                             IconButton(onClick = { refreshTick++ }) {
-                                Icon(Icons.Default.Refresh, contentDescription = "Actualiser les taux")
+                                Icon(Icons.Rounded.Refresh, contentDescription = "Actualiser les taux")
                             }
                         }
                     }
@@ -190,7 +193,7 @@ fun ConverterScreen(store: ConverterStore, onBack: () -> Unit, onCopy: (String) 
                         if (from != null && to != null) {
                             ValueCard(
                                 unit = from,
-                                valueText = input.display(),
+                                valueText = input.display(grouped),
                                 container = MaterialTheme.colorScheme.surfaceContainerHigh,
                                 onPickUnit = { picker = 1 },
                                 onLongClickValue = null,
@@ -198,7 +201,7 @@ fun ConverterScreen(store: ConverterStore, onBack: () -> Unit, onCopy: (String) 
                             )
                             ValueCard(
                                 unit = to,
-                                valueText = resultText,
+                                valueText = resultShown,
                                 container = MaterialTheme.colorScheme.primaryContainer,
                                 onPickUnit = { picker = 2 },
                                 onLongClickValue = if (result != null) ({ onCopy(resultText.replace(MINUS, '-')) }) else null,
@@ -295,7 +298,7 @@ private fun ValueCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text("${unit.name} (${unit.symbol})", style = MaterialTheme.typography.titleMedium, maxLines = 1)
-                Icon(Icons.Default.ArrowDropDown, contentDescription = null)
+                Icon(Icons.Rounded.ArrowDropDown, contentDescription = null)
             }
             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
                 val size = when {
@@ -375,7 +378,7 @@ private fun UnitPickerSheet(
                         }
                         IconButton(onClick = { onTogglePin(unit) }) {
                             Icon(
-                                if (pinned) Icons.Default.Star else Icons.Outlined.StarBorder,
+                                if (pinned) Icons.Rounded.Star else Icons.Rounded.StarBorder,
                                 contentDescription = if (pinned) "Retirer des unités épinglées" else "Épingler cette unité"
                             )
                         }
