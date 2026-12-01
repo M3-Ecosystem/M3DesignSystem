@@ -10,36 +10,6 @@ import androidx.compose.runtime.Stable
 import androidx.compose.ui.graphics.Color
 
 @Composable
-fun m3BrandLightColorScheme(): ColorScheme = dynamicLightColorScheme().copy(
-    primary = M3BrandColors.navy,
-    onPrimary = Color.White,
-    secondary = M3BrandColors.cream,
-    onSecondary = M3BrandColors.navy,
-    secondaryContainer = M3BrandColors.cream,
-    onSecondaryContainer = M3BrandColors.navy,
-    tertiary = M3BrandColors.indigo,
-    onTertiary = Color.White,
-    tertiaryContainer = M3BrandColors.indigo,
-    onTertiaryContainer = Color.White,
-    surfaceTint = M3BrandColors.navy
-)
-
-@Composable
-fun m3BrandDarkColorScheme(): ColorScheme = dynamicDarkColorScheme().copy(
-    primary = M3BrandColors.navy,
-    onPrimary = Color.White,
-    secondary = M3BrandColors.cream,
-    onSecondary = M3BrandColors.navy,
-    secondaryContainer = M3BrandColors.cream,
-    onSecondaryContainer = M3BrandColors.navy,
-    tertiary = M3BrandColors.indigo,
-    onTertiary = Color.White,
-    tertiaryContainer = M3BrandColors.indigo,
-    onTertiaryContainer = Color.White,
-    surfaceTint = M3BrandColors.navy
-)
-
-@Composable
 fun dynamicLightColorScheme(): ColorScheme {
     val palettes = LocalTonalPalettes.current
     return lightColorScheme(
