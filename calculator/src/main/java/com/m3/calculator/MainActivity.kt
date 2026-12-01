@@ -29,10 +29,10 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Functions
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.SwapHoriz
+import androidx.compose.material.icons.rounded.Functions
+import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -187,19 +187,19 @@ private fun CalculatorScreen(
                     title = "Calculatrice",
                     actions = {
                         IconButton(onClick = onOpenConverter) {
-                            Icon(Icons.Default.SwapHoriz, contentDescription = "Convertisseur")
+                            Icon(Icons.Rounded.SwapHoriz, contentDescription = "Convertisseur")
                         }
                         IconButton(onClick = { showHistory = true }) {
-                            Icon(Icons.Default.History, contentDescription = "Historique")
+                            Icon(Icons.Rounded.History, contentDescription = "Historique")
                         }
                         IconButton(onClick = { showScientific = !showScientific }) {
                             Icon(
-                                Icons.Default.Functions,
+                                Icons.Rounded.Functions,
                                 contentDescription = if (showScientific) "Masquer les fonctions scientifiques" else "Afficher les fonctions scientifiques"
                             )
                         }
                         IconButton(onClick = { showSettings = !showSettings }) {
-                            Icon(Icons.Default.Settings, contentDescription = "Réglages")
+                            Icon(Icons.Rounded.Settings, contentDescription = "Réglages")
                         }
                     }
                 )
