@@ -58,7 +58,7 @@ private fun endsWithOperator(e: String) = e.isNotEmpty() && CalculatorEngine.isO
 private fun endsWithValue(e: String): Boolean {
     if (e.isEmpty()) return false
     val c = e.last()
-    return c.isDigit() || c == ')' || c == '!' || c == 'π' || c == 'e'
+    return c.isDigit() || c == ')' || c == '!' || c == PERCENT || c == 'π' || c == 'e'
 }
 
 private fun CalcModel.fresh(expression: String) = copy(expression = expression, evaluated = false, error = false)
@@ -121,13 +121,10 @@ private fun CalcModel.pressOperator(op: Char): CalcModel {
     return if (trimmed.isEmpty() || trimmed.endsWith("(")) this else copy(expression = trimmed + op)
 }
 
+/** « % » reste visible dans l'expression (« 100+10% ») : c'est le moteur qui décide de son sens, comme la calculatrice de Google. */
 private fun CalcModel.pressPercent(): CalcModel {
-    if (error) return this
-    val start = lastNumberStart(expression)
-    if (start == expression.length) return this
-    val number = expression.substring(start).replace(MINUS, '-').toBigDecimalOrNull() ?: return this
-    val value = number.divide(BigDecimal(100))
-    return copy(expression = expression.substring(0, start) + CalculatorEngine.format(value))
+    if (error || expression.isEmpty() || expression.last() == PERCENT || !endsWithValue(expression)) return this
+    return copy(expression = expression + PERCENT, evaluated = false)
 }
 
 private fun CalcModel.pressNegate(): CalcModel {
