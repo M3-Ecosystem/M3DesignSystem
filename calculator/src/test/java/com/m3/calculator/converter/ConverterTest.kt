@@ -132,6 +132,20 @@ class ConverterTest {
     @Test fun shortFormatKeepsSixDigits() = assertEquals("3,28084", UnitConverter.formatShort(BigDecimal("3.280839895")))
     @Test fun nullResultShowsDash() = assertEquals("—", UnitConverter.format(null))
 
+    // --- montants en devises ---
+    @Test fun moneyRoundsToTwoDecimals() = assertEquals("12,35", UnitConverter.formatMoney(BigDecimal("12.3456")))
+    @Test fun moneyRoundsHalfUp() = assertEquals("2,68", UnitConverter.formatMoney(BigDecimal("2.675")))
+    @Test fun moneyKeepsTwoDecimalsOnWholeNumbers() = assertEquals("100,00", UnitConverter.formatMoney(BigDecimal("100")))
+    @Test fun moneyRoundsUp() = assertEquals("2,00", UnitConverter.formatMoney(BigDecimal("1.999")))
+    @Test fun moneyKeepsSmallAmountsReadable() = assertEquals("0,006123", UnitConverter.formatMoney(BigDecimal("0.0061234")))
+    @Test fun moneySmallAmountDropsTrailingZeros() = assertEquals("0,5", UnitConverter.formatMoney(BigDecimal("0.5000")))
+    @Test fun moneyNegative() = assertEquals("\u22123,25", UnitConverter.formatMoney(BigDecimal("-3.249")))
+    @Test fun moneyNegativeGroupsThousands() = assertEquals("\u22121${nbsp}234,57", UnitConverter.group(UnitConverter.formatMoney(BigDecimal("-1234.567"))))
+    @Test fun moneyZero() = assertEquals("0", UnitConverter.formatMoney(BigDecimal.ZERO))
+    @Test fun moneyNullShowsDash() = assertEquals("—", UnitConverter.formatMoney(null))
+    @Test fun moneyHugeKeepsGeneralFormat() = assertEquals(UnitConverter.format(BigDecimal("2E16")), UnitConverter.formatMoney(BigDecimal("2E16")))
+    @Test fun moneyGroupsThousands() = assertEquals("1${nbsp}234${nbsp}567,89", UnitConverter.group(UnitConverter.formatMoney(BigDecimal("1234567.891"))))
+
     // --- séparation des milliers ---
     private val nbsp = "\u00A0"
     @Test fun groupSeparatesThousands() = assertEquals("2${nbsp}396${nbsp}629,2926739", UnitConverter.group("2396629,2926739"))

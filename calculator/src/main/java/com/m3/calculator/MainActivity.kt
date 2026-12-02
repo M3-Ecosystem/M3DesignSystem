@@ -15,10 +15,13 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -203,23 +206,11 @@ private fun CalculatorScreen(
                         }
                     }
                 )
-                M3AnimatedVisibility(visible = showSettings) {
+                // Portrait : les réglages s'ouvrent dans la page. Paysage : la hauteur manque, ils passent dans une feuille
+                // (sinon le clavier est écrasé).
+                M3AnimatedVisibility(visible = showSettings && !landscape) {
                     M3Card(Modifier.padding(horizontal = 16.dp)) {
-                        M3SegmentedButton(
-                            options = listOf(
-                                M3SegmentOption("Auto", "system"),
-                                M3SegmentOption("Clair", "light"),
-                                M3SegmentOption("Sombre", "dark")
-                            ),
-                            selectedValue = darkChoice,
-                            onSelectionChange = onDarkChoiceChange,
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                        M3PalettePicker(
-                            palettes = extractTonalPalettesFromUserWallpaper(),
-                            selectedIndex = themeIndex,
-                            onSelected = onThemeIndexChange
-                        )
+                        SettingsContent(darkChoice, onDarkChoiceChange, themeIndex, onThemeIndexChange)
                     }
                 }
                 when {
@@ -245,6 +236,15 @@ private fun CalculatorScreen(
                     }
                 }
             }
+            if (showSettings && landscape) {
+                SettingsSheet(
+                    darkChoice = darkChoice,
+                    onDarkChoiceChange = onDarkChoiceChange,
+                    themeIndex = themeIndex,
+                    onThemeIndexChange = onThemeIndexChange,
+                    onDismiss = { showSettings = false }
+                )
+            }
         }
     }
 
@@ -258,6 +258,49 @@ private fun CalculatorScreen(
             onClear = onClearHistory,
             onDismiss = { showHistory = false }
         )
+    }
+}
+
+/** Mode clair/sombre et palette : même contenu en carte (portrait) ou en feuille (paysage). */
+@Composable
+private fun ColumnScope.SettingsContent(
+    darkChoice: String,
+    onDarkChoiceChange: (String) -> Unit,
+    themeIndex: Int,
+    onThemeIndexChange: (Int) -> Unit
+) {
+    M3SegmentedButton(
+        options = listOf(
+            M3SegmentOption("Auto", "system"),
+            M3SegmentOption("Clair", "light"),
+            M3SegmentOption("Sombre", "dark")
+        ),
+        selectedValue = darkChoice,
+        onSelectionChange = onDarkChoiceChange,
+        modifier = Modifier.fillMaxWidth()
+    )
+    M3PalettePicker(
+        palettes = extractTonalPalettesFromUserWallpaper(),
+        selectedIndex = themeIndex,
+        onSelected = onThemeIndexChange
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SettingsSheet(
+    darkChoice: String,
+    onDarkChoiceChange: (String) -> Unit,
+    themeIndex: Int,
+    onThemeIndexChange: (Int) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    M3ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
+        Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text("Réglages", style = MaterialTheme.typography.titleLarge)
+            SettingsContent(darkChoice, onDarkChoiceChange, themeIndex, onThemeIndexChange)
+        }
     }
 }
 

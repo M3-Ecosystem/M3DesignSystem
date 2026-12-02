@@ -113,7 +113,7 @@ fun ConverterScreen(store: ConverterStore, onBack: () -> Unit, onCopy: (String) 
     val from = units.firstOrNull { it.id == fromId } ?: units.firstOrNull()
     val to = units.firstOrNull { it.id == toId } ?: units.firstOrNull()
     val result = if (from != null && to != null) UnitConverter.convert(input.value(), from, to) else null
-    val resultText = UnitConverter.format(result)
+    val resultText = if (category == UnitCategory.CURRENCY) UnitConverter.formatMoney(result) else UnitConverter.format(result)
     // Milliers séparés uniquement pour les devises (le texte copié reste sans espaces).
     val grouped = category == UnitCategory.CURRENCY
     val resultShown = if (grouped) UnitConverter.group(resultText) else resultText

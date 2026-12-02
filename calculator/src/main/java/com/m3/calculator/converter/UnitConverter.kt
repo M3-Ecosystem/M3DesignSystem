@@ -4,6 +4,7 @@ import com.m3.calculator.CalculatorEngine
 import com.m3.calculator.MINUS
 import java.math.BigDecimal
 import java.math.MathContext
+import java.math.RoundingMode
 
 /** Conversion entre deux unités d'une même catégorie, en BigDecimal (34 chiffres de travail). */
 object UnitConverter {
@@ -37,6 +38,21 @@ object UnitConverter {
     /** Texte d'un résultat : 15 chiffres significatifs, virgule décimale. */
     fun format(value: BigDecimal?): String =
         if (value == null) "—" else CalculatorEngine.format(value).replace('.', ',')
+
+    /**
+     * Montant d'une devise : 2 décimales à partir de 1 (« 12,50 »), 4 chiffres significatifs en dessous (« 0,006123 »)
+     * pour ne pas écraser les petits montants (1 yen en euros). Les très grands montants gardent le format général.
+     */
+    fun formatMoney(value: BigDecimal?): String {
+        if (value == null) return "—"
+        val abs = value.abs()
+        return when {
+            value.signum() == 0 -> "0"
+            abs >= BigDecimal("1E15") -> format(value)
+            abs >= BigDecimal.ONE -> value.setScale(2, RoundingMode.HALF_UP).toPlainString().replace('.', ',').replace('-', MINUS)
+            else -> value.round(MathContext(4, RoundingMode.HALF_UP)).stripTrailingZeros().toPlainString().replace('.', ',').replace('-', MINUS)
+        }
+    }
 
     private const val NO_BREAK_SPACE = '\u00A0'
 
