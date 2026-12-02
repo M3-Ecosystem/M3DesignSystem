@@ -14,14 +14,10 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -59,17 +55,16 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.m3.designsystem.components.M3AppearanceSettingsCard
+import com.m3.designsystem.components.M3AppearanceSettingsSheet
+import com.m3.designsystem.components.m3IsDark
 import com.m3.designsystem.components.M3AnimatedVisibility
 import com.m3.designsystem.components.M3Button
-import com.m3.designsystem.components.M3Card
 import com.m3.designsystem.components.M3ModalBottomSheet
-import com.m3.designsystem.components.M3PalettePicker
-import com.m3.designsystem.components.M3SegmentOption
-import com.m3.designsystem.components.M3SegmentedButton
 import com.m3.designsystem.components.M3TopBar
 import com.m3.designsystem.theme.M3AdaptiveTheme
+import com.m3.designsystem.theme.M3AppearanceStore
 import com.m3.designsystem.theme.M3ThemeStyle
-import com.m3.designsystem.theme.palette.dynamic.extractTonalPalettesFromUserWallpaper
 import com.m3.calculator.converter.ConverterScreen
 import com.m3.calculator.converter.ConverterStore
 
@@ -79,7 +74,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val store = HistoryStore(applicationContext)
-        val settings = SettingsStore(applicationContext)
+        val settings = M3AppearanceStore(applicationContext, "m3_calculator")
         val converterStore = ConverterStore(applicationContext)
         val copy: (String) -> Unit = { text ->
             val clipboard = getSystemService(ClipboardManager::class.java)
@@ -93,11 +88,7 @@ class MainActivity : ComponentActivity() {
             var model by rememberSaveable(stateSaver = ModelSaver) { mutableStateOf(CalcModel()) }
             val history = remember { mutableStateListOf<HistoryEntry>().also { it.addAll(store.load()) } }
 
-            val dark = when (darkChoice) {
-                "light" -> false
-                "dark" -> true
-                else -> isSystemInDarkTheme()
-            }
+            val dark = m3IsDark(darkChoice)
             // Les icônes des barres système suivent le thème choisi dans l'application, pas celui du système.
             DisposableEffect(dark) {
                 enableEdgeToEdge(
@@ -209,9 +200,10 @@ private fun CalculatorScreen(
                 // Portrait : les réglages s'ouvrent dans la page. Paysage : la hauteur manque, ils passent dans une feuille
                 // (sinon le clavier est écrasé).
                 M3AnimatedVisibility(visible = showSettings && !landscape) {
-                    M3Card(Modifier.padding(horizontal = 16.dp)) {
-                        SettingsContent(darkChoice, onDarkChoiceChange, themeIndex, onThemeIndexChange)
-                    }
+                    M3AppearanceSettingsCard(
+                        darkChoice, onDarkChoiceChange, themeIndex, onThemeIndexChange,
+                        Modifier.padding(horizontal = 16.dp)
+                    )
                 }
                 when {
                     twoPane -> Row(
@@ -237,7 +229,7 @@ private fun CalculatorScreen(
                 }
             }
             if (showSettings && landscape) {
-                SettingsSheet(
+                M3AppearanceSettingsSheet(
                     darkChoice = darkChoice,
                     onDarkChoiceChange = onDarkChoiceChange,
                     themeIndex = themeIndex,
@@ -258,49 +250,6 @@ private fun CalculatorScreen(
             onClear = onClearHistory,
             onDismiss = { showHistory = false }
         )
-    }
-}
-
-/** Mode clair/sombre et palette : même contenu en carte (portrait) ou en feuille (paysage). */
-@Composable
-private fun ColumnScope.SettingsContent(
-    darkChoice: String,
-    onDarkChoiceChange: (String) -> Unit,
-    themeIndex: Int,
-    onThemeIndexChange: (Int) -> Unit
-) {
-    M3SegmentedButton(
-        options = listOf(
-            M3SegmentOption("Auto", "system"),
-            M3SegmentOption("Clair", "light"),
-            M3SegmentOption("Sombre", "dark")
-        ),
-        selectedValue = darkChoice,
-        onSelectionChange = onDarkChoiceChange,
-        modifier = Modifier.fillMaxWidth()
-    )
-    M3PalettePicker(
-        palettes = extractTonalPalettesFromUserWallpaper(),
-        selectedIndex = themeIndex,
-        onSelected = onThemeIndexChange
-    )
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun SettingsSheet(
-    darkChoice: String,
-    onDarkChoiceChange: (String) -> Unit,
-    themeIndex: Int,
-    onThemeIndexChange: (Int) -> Unit,
-    onDismiss: () -> Unit
-) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    M3ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
-        Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("Réglages", style = MaterialTheme.typography.titleLarge)
-            SettingsContent(darkChoice, onDarkChoiceChange, themeIndex, onThemeIndexChange)
-        }
     }
 }
 
