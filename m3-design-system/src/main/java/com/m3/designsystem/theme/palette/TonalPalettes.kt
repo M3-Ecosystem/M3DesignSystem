@@ -296,10 +296,10 @@ object ColorResourceHelper {
 
 /** Couleurs relevées sur l'icône officielle de la famille d'applications M3. */
 object M3BrandColors {
-    val sage = Color(0xFFB2C3B0)
-    val cream = Color(0xFFEBE8D5)
-    val navy = Color(0xFF22304C)
-    val indigo = Color(0xFF5151E6)
+    val sage = Color(M3BrandArgb.SAGE)
+    val cream = Color(M3BrandArgb.CREAM)
+    val navy = Color(M3BrandArgb.NAVY)
+    val indigo = Color(M3BrandArgb.INDIGO)
     /** Vert d'accent (point de M3Notes, 2FA, Gallery, Reader…). */
-    val green = Color(0xFF6CDC84)
+    val green = Color(M3BrandArgb.GREEN)
 }

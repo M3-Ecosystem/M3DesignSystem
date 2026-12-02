@@ -47,6 +47,9 @@ jobs:
       - name: Compile library
         run: gradle :m3-design-system:compileDebugKotlin :demo:compileDebugKotlin :calculator:compileDebugKotlin
 
+      - name: Run design system unit tests
+        run: gradle :m3-design-system:testDebugUnitTest
+
       - name: Run calculator unit tests
         run: gradle :calculator:testDebugUnitTest
 
