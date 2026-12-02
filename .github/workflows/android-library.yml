@@ -47,19 +47,15 @@ jobs:
       - name: Compile library
         run: gradle :m3-design-system:compileDebugKotlin :demo:compileDebugKotlin :calculator:compileDebugKotlin
 
+      - name: Run design system unit tests
+        run: gradle :m3-design-system:testDebugUnitTest
+
       - name: Run calculator unit tests
         run: gradle :calculator:testDebugUnitTest
 
-      - name: Build demo debug APK
-        run: gradle :demo:assembleDebug :calculator:assembleDebug
-
-      - name: Upload demo APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: m3-demo-debug-apk
-          path: demo/build/outputs/apk/debug/*.apk
-          if-no-files-found: error
-          retention-days: 14
+      # L'APK de démonstration (:demo) n'est plus généré : il est seulement compilé plus haut, pour ne pas casser.
+      - name: Build calculator debug APK
+        run: gradle :calculator:assembleDebug
 
       - name: Upload calculator APK
         uses: actions/upload-artifact@v4

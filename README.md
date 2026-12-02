@@ -105,6 +105,11 @@ Par défaut, `ReadYouTheme` utilise les couleurs système/fond d'écran (`themeI
 
 Composants issus de l'application réelle : `M3ArticleItem`, `M3PalettePicker`, `M3SettingItem`, `M3SwitchSettingItem`, `M3SectionHeader`.
 
+Réglages d'apparence partagés par toutes les applications M3 (mode Auto / Clair / Sombre et pastilles de palettes nommées, dont Material You) :
+`M3AppearanceSettingsCard` (dans la page), `M3AppearanceSettingsSheet` (feuille « Réglages », pour le paysage), `M3AppearanceSettingsContent` (contenu seul),
+`m3IsDark(choix)` pour obtenir le mode effectif et `M3AppearanceStore(context, "nom_des_préférences")` pour mémoriser le choix.
+Exemple : `val store = M3AppearanceStore(applicationContext, "m3_monapp")`, puis `M3AdaptiveTheme(darkTheme = m3IsDark(darkChoice), readYouThemeIndex = themeIndex) { … }`.
+
 Dialogues : `M3Dialog` (avec icône optionnelle, titre centré), `M3RadioDialog`. Feuille modale ReadYou : poignée 30x4 dp, marge 28 dp, élévation tonale 6 dp.
 Le module `demo` présente tous les composants ; sélecteur de palette = index du thème ReadYou (5 = couleurs système).
 
