@@ -2,7 +2,7 @@
 
 Bibliothèque Android native de composants et de règles visuelles partagées pour les applications de la famille M3.
 
-**État :** fondation évolutive — version de développement 0.4.0.
+**État :** fondation évolutive — version 0.6.0.
 
 ## Deux identités visuelles indépendantes
 
@@ -70,8 +70,8 @@ Les composants de sélection reposent sur les composants Material 3 natifs. Les 
 - Palette M3 originale préservée.
 - Thèmes clair/sombre séparés pour chaque identité.
 - Pas de dépendance aux modules RSS, base de données ou préférences de ReadYou.
-- Pas de code Kotlin GPL-3.0 copié depuis ReadYou dans cette bibliothèque.
-- Typographie : échelle M3 par défaut (comme ReadYou). ReadYou utilise Google Sans Flex, non embarquée ici ; passer `readYouFontFamily` à `M3AdaptiveTheme` pour l'appliquer.
+- Code repris de ReadYou (GPL-3.0) : voir `LICENSE` et `NOTICE.md`.
+- Typographie : Google Sans Flex est embarquée et appliquée par `ReadYouTheme` ; `readYouFontFamily` permet d'en passer une autre à `M3AdaptiveTheme`.
 - Les composants héritent du thème Compose actif.
 - Les destinations de navigation et le contenu métier restent sous le contrôle de chaque application.
 
@@ -85,18 +85,18 @@ La compilation doit être validée par Android Gradle Plugin et GitHub Actions a
 
 ## Licence
 
-Aucune licence open source n'est définie pour M3 Design System à ce stade. Choisir une licence avant toute publication publique.
+GPL-3.0 (voir `LICENSE`), car du code de ReadYou est repris ; crédits dans `NOTICE.md`. Usage personnel : avant toute publication, vérifier la licence de la police Google Sans Flex et du code MusicYou.
 
 
 ## Identité ReadYou : code repris de ReadYou
 
-`ReadYouTheme` n'utilise plus de couleurs figées : il génère les palettes comme ReadYou (palettes tonales ZCAM, `themeIndex` 0..5,
-5 = couleurs système/fond d'écran par défaut, option AMOLED), applique Google Sans Flex et `MotionScheme.expressive()`.
+`ReadYouTheme` n'utilise plus de couleurs figées : il génère les palettes comme ReadYou (palettes tonales ZCAM, `themeIndex` 0..6 :
+M3, bleu, rose, violet, jaune, perso, Material You ; M3 par défaut, option AMOLED), applique Google Sans Flex et `MotionScheme.expressive()`.
 `accentColor` est converti en palette tonale complète. Composants repris : Banner, RYSelectionChip, RYExtensibleVisibility, RYSwitch, Tips,
 BlockButton (package `com.m3.designsystem.readyou`), et transitions d'axe partagé (package `motion`).
 Non repris : BottomDrawer (dépend de `androidx.compose.material` déprécié), champs texte RYTextField, FilterBar d'origine (liée au modèle de données ReadYou ; `M3FilterBar` en est une version générique).
 
-Par défaut, `ReadYouTheme` utilise les couleurs système/fond d'écran (`themeIndex = 5`), comme l'application ReadYou. Le vert du Figma reste disponible : `ReadYouTheme(themeIndex = 4)` (palette personnalisée 3C6A1C).
+Par défaut, `ReadYouTheme` utilise la palette M3 (`ReadYouPalette.M3`, index 0). Les couleurs système sont disponibles avec `ReadYouPalette.SYSTEM` (index 6).
 
 ## Composants issus du Figma (mesures relevées sur captures, non vérifiées à l'écran)
 
@@ -111,26 +111,16 @@ Réglages d'apparence partagés par toutes les applications M3 (mode Auto / Clai
 Exemple : `val store = M3AppearanceStore(applicationContext, "m3_monapp")`, puis `M3AdaptiveTheme(darkTheme = m3IsDark(darkChoice), readYouThemeIndex = themeIndex) { … }`.
 
 Dialogues : `M3Dialog` (avec icône optionnelle, titre centré), `M3RadioDialog`. Feuille modale ReadYou : poignée 30x4 dp, marge 28 dp, élévation tonale 6 dp.
-Le module `demo` présente tous les composants ; sélecteur de palette = index du thème ReadYou (5 = couleurs système).
+Le module `demo` présente tous les composants ; sélecteur de palette = index du thème ReadYou (6 = Material You).
 
-## Calculatrice pilote (`:calculator`)
-
-Petite application qui utilise M3DesignSystem : `M3AdaptiveTheme` (identité ReadYou), `M3TopBar`, `M3Card`, `M3SegmentedButton`,
-`M3AnimatedVisibility`, `M3PalettePicker`. Fonctions : calcul avec priorités, parenthèses, fonctions scientifiques (sin, cos, tan, ln, log, √, x², xʸ, n!, π, e, DEG/RAD), historique conservé entre les lancements, copie du résultat par appui long, disposition adaptée au paysage et aux grands écrans. La logique (`CalculatorEngine`, `CalcModel`, `HistoryCodec`) est en Kotlin pur, testée par
-`:calculator:testDebugUnitTest` (79 tests). L'APK est publié par la CI (artefact `m3-calculator-debug-apk`).
-
-### Convertisseur (13 catégories)
-
-Longueur, surface, volume, masse, température, vitesse, puissance, énergie, pression, temps, angle, données et devises.
-Chaque catégorie propose toutes ses unités avec recherche et épinglage ; le choix des unités est mémorisé.
-Le moteur (`converter/UnitConverter`) travaille en BigDecimal avec les définitions exactes des unités (ex. 1 Mio = 1 048 576 o,
-1 gallon US = 3,785411784 L) ; les tests vérifient aussi l'aller-retour de chaque paire d'unités.
-Les devises (≈ 50, dont FCFA) utilisent des taux téléchargés (fawazahmed0/currency-api), gardés en cache hors ligne.
-
-### Palette M3 et icône officielle
+## Palette M3
 
 La palette **M3** (`ReadYouPalette.M3`, position 0, défaut) reprend les couleurs de l'icône des applications M3 :
 surfaces vert sauge (`#B2C3B0`), primaire bleu marine (`#22304C`), secondaire crème (`#EBE8D5`), tertiaire indigo (`#5151E6`).
 Les autres palettes suivent : bleu, rose, violet, jaune, personnalisé, puis **Material You** (couleurs du système, Android 12+).
-Le choix « Auto / Clair / Sombre » de la calculatrice ne concerne que le mode clair/sombre ; Material You se choisit dans les palettes.
-L'icône de la calculatrice est une icône adaptative (fond sauge, pictogramme marine, version monochrome pour les icônes thématiques).
+Le choix « Auto / Clair / Sombre » ne concerne que le mode clair/sombre ; Material You se choisit dans les palettes.
+Les jeux de couleurs M3 sont fixes (clair et sombre) ; leur contraste est vérifié par des tests unitaires.
+
+## Applications
+
+La calculatrice pilote vit désormais dans son propre dépôt, `M3-Ecosystem/M3Calculatrice`, qui inclut ce design system en sous-module Git épinglé sur un tag.
