@@ -8,4 +8,3 @@ dependencyResolutionManagement {
 rootProject.name = "M3DesignSystem"
 include(":m3-design-system")
 include(":demo")
-include(":calculator")
